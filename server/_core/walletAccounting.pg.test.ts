@@ -22,7 +22,7 @@ vi.mock("../_core/toolStatus", () => ({ requireToolActive: vi.fn(async () => {})
 vi.mock("../rate-limit", () => ({ enforceRateLimit: vi.fn(async () => {}) }));
 vi.mock("../_core/imageGeneration", () => ({ generateImage: vi.fn(async () => { state.images++; await Promise.resolve(); return { url: "https://assets.example/image.png" }; }), refineUnfiltered: vi.fn() }));
 vi.mock("../_core/imageGenerationUncensored", () => ({ canSubmitUnfilteredImageJob: () => false }));
-vi.mock("../_core/btcpay", () => ({ verifyBTCPayWebhook: () => true, getUncensoredPlanById: () => ({ durationDays: 7, bonusCredits: 60 }) }));
+vi.mock("../_core/btcpay", () => ({ verifyBTCPayWebhook: () => true, isCryptoCheckoutEnabled: () => true, getUncensoredPlanById: () => ({ durationDays: 7, bonusCredits: 60 }) }));
 vi.mock("../_core/uncensoredEmail", () => ({ sendPassActivatedEmail: vi.fn(async () => true) }));
 import { addCredits, deductCredits, getOrCreateBalance } from "../stripe";
 import { allocatePaidSubscriptionInvoice, refreshPaidSubscriptionAllowance } from "./subscriptionBilling";

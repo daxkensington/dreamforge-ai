@@ -10,6 +10,14 @@ import {
 export type { UncensoredPlan };
 export { UNCENSORED_PLAN, UNCENSORED_PLANS, getUncensoredPlanById };
 
+/**
+ * Fail-closed server-side off-switch for BTCPay webhook settlement.
+ * Defaults to `false` unless `CRYPTO_CHECKOUT_ENABLED` is explicitly `"true"`.
+ */
+export function isCryptoCheckoutEnabled(): boolean {
+  return (process.env.CRYPTO_CHECKOUT_ENABLED ?? "").trim().toLowerCase() === "true";
+}
+
 /** Verify the BTCPay-Sig HMAC header against the raw request body. */
 export function verifyBTCPayWebhook(body: string, signature: string): boolean {
   const secret = process.env.BTCPAY_WEBHOOK_SECRET;
