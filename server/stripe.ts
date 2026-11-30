@@ -1,4 +1,5 @@
 import Stripe from "stripe";
+import { createNonCryptoCheckoutSession } from "./_core/stripeCheckout";
 import { getDb } from "./db";
 import { creditBalances, creditTransactions } from "../drizzle/schema";
 import { and, eq, sql } from "drizzle-orm";
@@ -270,7 +271,7 @@ export async function createCheckoutSession(
       .where(eq(creditBalances.userId, userId));
   }
 
-  const session = await getStripeClient().checkout.sessions.create({
+  const session = await createNonCryptoCheckoutSession(getStripeClient(), {
     customer: customerId,
     client_reference_id: userId.toString(),
     customer_email: undefined, // already set on customer

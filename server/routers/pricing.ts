@@ -12,6 +12,7 @@ import { eq, sql, desc, and } from "drizzle-orm";
 import { getOrCreateBalance, sanitizeRedirectOrigin, requestOriginFromCtx } from "../stripe";
 import { SUBSCRIPTION_PLANS, CREDIT_PACKS, creditPackCheckoutMetadata } from "../../shared/creditCosts";
 import Stripe from "stripe";
+import { createNonCryptoCheckoutSession } from "../_core/stripeCheckout";
 import { currentSubscriptionOrder } from "../_core/subscriptionSelection";
 import { getEffectiveSubscriptionTier } from "../../shared/subscriptionEntitlement";
 import { refreshPaidSubscriptionAllowance } from "../_core/subscriptionBilling";
@@ -248,7 +249,7 @@ export const pricingRouter = router({
           : plan.price;
       const purchaseValue = (amountCents / 100).toFixed(2);
 
-      const session = await getStripe().checkout.sessions.create({
+      const session = await createNonCryptoCheckoutSession(getStripe(), {
         customer: customerId,
         client_reference_id: ctx.user.id.toString(),
         mode: "subscription",
@@ -458,7 +459,7 @@ export const pricingRouter = router({
       const [returnPathname, returnSearch = ""] = rawReturn.split("?");
       const extraQuery = returnSearch ? `&${returnSearch}` : "";
 
-      const session = await getStripe().checkout.sessions.create({
+      const session = await createNonCryptoCheckoutSession(getStripe(), {
         customer: customerId,
         client_reference_id: ctx.user.id.toString(),
         mode: "payment",

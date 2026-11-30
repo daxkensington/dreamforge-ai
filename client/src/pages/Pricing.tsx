@@ -23,7 +23,6 @@ import {
   Building2,
   Rocket,
   Flame,
-  Bitcoin,
   CreditCard,
 } from "lucide-react";
 import { Link } from "wouter";
@@ -212,7 +211,7 @@ const faqs = [
   },
   {
     q: "What payment methods do you accept?",
-    a: "We accept all major credit and debit cards (Visa, Mastercard, Amex), Apple Pay, and Google Pay via Stripe for all subscriptions and Credit Packs. For the Uncensored Pro Studio (18+), you can unlock passes in 1 click using Credit Packs or pay anonymously with Bitcoin (On-Chain and Lightning).",
+    a: "We accept all major credit and debit cards (Visa, Mastercard, Amex), Apple Pay, and Google Pay via Stripe for all subscriptions and Credit Packs. For the Uncensored Pro Studio (18+), use DreamForgeX credits to unlock a pass.",
   },
   {
     q: "Is there a free trial for paid plans?",
@@ -725,7 +724,7 @@ export default function Pricing() {
         </div>
       </section>
 
-      {/* ======= UNCENSORED TIER (18+, Credits or Bitcoin) ======= */}
+      {/* ======= UNCENSORED TIER (18+, credit unlock) ======= */}
       <section id="uncensored-passes" className="py-16 border-t border-rose-500/20 relative scroll-mt-20">
         <div className="container">
           <div className="max-w-6xl mx-auto rounded-3xl border border-rose-500/30 bg-gradient-to-br from-rose-950/40 via-black/70 to-orange-950/30 p-6 sm:p-10 shadow-[0_0_60px_-15px_rgba(244,63,94,0.25)] backdrop-blur-xl">
@@ -740,7 +739,7 @@ export default function Pricing() {
                     3 Free Previews Included
                   </span>
                   <span className="rounded-full bg-white/10 border border-white/15 px-2.5 py-1 text-xs font-medium text-white/80">
-                    Card / Apple Pay or Bitcoin
+                    Card / Apple Pay via Credits
                   </span>
                 </div>
                 <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
@@ -750,7 +749,7 @@ export default function Pricing() {
                   </span>
                 </h2>
                 <p className="text-sm text-white/75 mt-1.5 max-w-2xl">
-                  Unlock all 7 unfiltered studio tools (Create &amp; Face Lock, Refine &amp; Relight, Brush Inpaint, 4-View Character Sheet, Virtual Outfit Swap, and Uncensored Wan 2.2 Video) with a 1-click Credit Pack or anonymous Bitcoin.
+                  Unlock all 7 unfiltered studio tools (Create &amp; Face Lock, Refine &amp; Relight, Brush Inpaint, 4-View Character Sheet, Virtual Outfit Swap, and Uncensored Wan 2.2 Video) with DreamForgeX credits.
                 </p>
               </div>
               <div className="flex items-center gap-2 shrink-0">
@@ -784,10 +783,9 @@ export default function Pricing() {
                   name: copy.name,
                   badge: copy.badge,
                   cardPrice: `$${plan.creditPackPriceUsd.toFixed(2)}`,
-                  btcPrice: `$${plan.priceUsd % 1 ? plan.priceUsd.toFixed(2) : plan.priceUsd} BTC`,
                   creditsCost: `${plan.creditPrice.toLocaleString("en-US")} credits`,
                   packId: plan.creditPackId,
-                  bonusText: `Card: ${plan.creditPackTotalCredits.toLocaleString("en-US")}-credit pack, ${leftover.toLocaleString("en-US")} left after the pass · Bitcoin: +${plan.bonusCredits} bonus credits`,
+                  creditPackDetails: `Card: ${plan.creditPackTotalCredits.toLocaleString("en-US")}-credit pack, ${leftover.toLocaleString("en-US")} left after the pass`,
                   perks: copy.perks,
                   popular: !!plan.highlight,
                 };
@@ -817,10 +815,10 @@ export default function Pricing() {
                       <span className="text-3xl font-extrabold text-white">{pass.cardPrice}</span>
                       <span className="text-xs text-white/60">by card</span>
                       <span className="text-xs text-rose-300 font-medium">
-                        · {pass.btcPrice} · or {pass.creditsCost}
+                        · {pass.creditsCost} to unlock
                       </span>
                     </div>
-                    <p className="text-[11px] text-emerald-300/90 mb-4">{pass.bonusText}</p>
+                    <p className="text-[11px] text-emerald-300/90 mb-4">{pass.creditPackDetails}</p>
                     <ul className="space-y-2 mb-5">
                       {pass.perks.map((perk) => (
                         <li key={perk} className="flex items-start gap-2 text-xs text-white/80">
@@ -852,8 +850,7 @@ export default function Pricing() {
                       className="w-full gap-1.5 border-white/15 bg-white/5 hover:bg-white/10 text-xs h-8 text-white/80"
                     >
                       <Link href={`/uncensored?pass=${encodeURIComponent(pass.id)}`}>
-                        <Bitcoin className="h-3.5 w-3.5 text-amber-400" />
-                        Pay with Bitcoin or Try Free Preview
+                        Try a Free Preview
                       </Link>
                     </Button>
                   </div>

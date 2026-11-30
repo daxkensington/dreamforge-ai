@@ -270,6 +270,8 @@ describe("checkout success_url attribution (P0.6a)", () => {
     });
 
     const params = stripeMocks.checkoutSessionsCreate.mock.calls[0][0];
+    expect(params.excluded_payment_method_types).toEqual(["crypto"]);
+    expect(stripeMocks.checkoutSessionsCreate.mock.calls[0][1]).toEqual({ apiVersion: "2025-09-30.clover" });
     const shared = SUBSCRIPTION_PLANS.find((p) => p.name === "creator")!;
     const expectedValue = (shared.price / 100).toFixed(2);
     expect(params.success_url).toContain("session_id={CHECKOUT_SESSION_ID}");
@@ -312,6 +314,8 @@ describe("checkout success_url attribution (P0.6a)", () => {
     expect(params.success_url).toContain(`value=${(pack.price / 100).toFixed(2)}`);
     expect(params.success_url).toContain("currency=usd");
     expect(params.success_url).toContain(`credits=${pack.credits}`);
+    expect(params.excluded_payment_method_types).toEqual(["crypto"]);
+    expect(stripeMocks.checkoutSessionsCreate.mock.calls[0][1]).toEqual({ apiVersion: "2025-09-30.clover" });
     expect(params.success_url).toContain("/pricing?credit_success=true");
   });
 
@@ -339,6 +343,8 @@ describe("checkout success_url attribution (P0.6a)", () => {
       await createCheckoutSession(1, "test@dreamforge.ai", "Test User", pack.id, "http://localhost:3000");
 
       const params = stripeMocks.checkoutSessionsCreate.mock.calls[0][0];
+      expect(params.excluded_payment_method_types).toEqual(["crypto"]);
+      expect(stripeMocks.checkoutSessionsCreate.mock.calls[0][1]).toEqual({ apiVersion: "2025-09-30.clover" });
       expect(params.line_items).toHaveLength(1);
       expect(params.line_items[0].quantity).toBe(1);
       expect(params.line_items[0].price_data.unit_amount).toBe(pack.price);

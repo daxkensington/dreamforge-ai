@@ -24,15 +24,15 @@ export const UNCENSORED_LANDINGS: Record<string, UncensoredLanding> = {
   "no-filter": {
     "slug": "no-filter",
     "title": "AI Image Generator No Filter — Uncensored | DreamForgeX",
-    "metaDescription": "AI image generator with no content filter. 3 free previews (no card). Unfiltered Flux GPUs, private by default. Passes from $4.99 via Card or Bitcoin. 18+.",
+    "metaDescription": "AI image generator with no content filter. 3 free previews (no card). Unfiltered Flux GPUs, private by default. Passes from $4.99 with credits. 18+.",
     "h1": "The AI Image Generator With No Content Filter",
-    "intro": "If you have ever pasted a prompt into Midjourney, DALL-E, or Adobe Firefly and gotten slapped with \"this request violates our content policy,\" you already know the problem. The big platforms run aggressive filters that reject not just genuinely off-limits material but a huge swath of legitimate creative work: mature themes, edgy concept art, bold figure studies, gritty editorial scenes. DreamForgeX is built for everyone tired of fighting that wall. There is no content filter standing between your prompt and your image.\n\nWe run uncensored open-source Flux models on our own self-hosted GPUs, so there is no third-party acceptable-use policy quietly overruling what you generate. Your prompts are processed exactly as written, with no silent rewrites and no refusals. Every free account includes 3 free previews before spending a cent, and everything you make is private by default. When you are ready for full access to all 7 Pro Studio tools, Uncensored Passes start at $4.99 for a day pass ($12 for 7 days or $19 for 30 days with Bitcoin; $19.99 for either by card) — payable with Card / Apple Pay via DreamForgeX Credit Packs or anonymously with Bitcoin (on-chain or Lightning). All output is 100% AI-generated, depicts fictional characters only, and is intended for adults 18 and over.",
+    "intro": "If you have ever pasted a prompt into Midjourney, DALL-E, or Adobe Firefly and gotten slapped with \"this request violates our content policy,\" you already know the problem. The big platforms run aggressive filters that reject not just genuinely off-limits material but a huge swath of legitimate creative work: mature themes, edgy concept art, bold figure studies, gritty editorial scenes. DreamForgeX is built for everyone tired of fighting that wall. There is no content filter standing between your prompt and your image.\n\nWe run uncensored open-source Flux models on our own self-hosted GPUs, so there is no third-party acceptable-use policy quietly overruling what you generate. Your prompts are processed exactly as written, with no silent rewrites and no refusals. Every free account includes 3 free previews before spending a cent, and everything you make is private by default. All output is 100% AI-generated, depicts fictional characters only, and is intended for adults 18 and over. Use DreamForgeX credits to unlock a pass, or buy a credit pack with a card or Apple Pay. Credit packs start at $4.99.",
     "bullets": [
       "No content filter, period. Prompts that trip a policy-violation error elsewhere are processed exactly as you wrote them, with no silent rewrites and no refusals.",
       "Start with 3 free previews on any free account — test the real unfiltered Flux pipeline before spending a cent.",
       "Runs on our own self-hosted GPUs instead of a rented API, so there is no third-party acceptable-use policy that can ban your account or override your prompt mid-render.",
       "Private by default: every image is yours alone, never published to a public feed, never used as training data, never shared.",
-      "Flexible checkout: unlock passes from $4.99 for a day ($12 for 7 days or $19 for 30 days with Bitcoin; $19.99 for either by card) using Card / Apple Pay (via DreamForgeX Credit Packs) or anonymously with Bitcoin (on-chain and Lightning)."
+      "Use DreamForgeX credits to unlock a pass, or buy a credit pack with a card or Apple Pay. Credit packs start at $4.99."
     ],
     "sampleConcepts": [
       "A film-noir detective lit only by neon through venetian blinds, cigarette smoke curling",
@@ -56,23 +56,23 @@ export const UNCENSORED_LANDINGS: Record<string, UncensoredLanding> = {
         "a": "Yes. Every generation is private by default. Nothing is posted to a public gallery, nothing is shared, and your prompts and outputs are never used to train models. What you make stays yours."
       },
       {
-        "q": "How do I pay, and can I use a card or stay anonymous with Bitcoin?",
-        "a": "Every free account starts with 3 free previews. When you want a pass ($4.99 for 24 hours; $12 for 7 days or $19 for 30 days with Bitcoin, $19.99 for either by card), you can pay with Visa, Mastercard, or Apple Pay by grabbing a standard DreamForgeX Credit Pack and clicking 'Unlock with Credits', or pay anonymously with Bitcoin (on-chain or Lightning) with no card or billing name."
+        "q": "How do I pay, and are my creations private?",
+        "a": "Use DreamForgeX credits to unlock a pass, or buy a credit pack with a card or Apple Pay. Credit packs start at $4.99. Creations are private by default and do not appear in the public gallery."
       }
     ]
   },
   "unfiltered": {
     "slug": "unfiltered",
     "title": "Unfiltered AI Image Generator (No Filter) | DreamForgeX",
-    "metaDescription": "Unfiltered AI image generator with safety checkers off. 3 free previews, Flux & Wan 2.2 GPUs, private by default. Pay via Card, Apple Pay or Bitcoin. 18+.",
+    "metaDescription": "Unfiltered AI image generator with safety checkers off. 3 free previews, Flux & Wan 2.2 GPUs, private by default. Unlock with credits. 18+.",
     "h1": "The Unfiltered AI Image Generator That Doesn't Reject Your Prompt",
-    "intro": "Most AI art tools run a hidden safety checker that silently rewrites or rejects anything mature, edgy, or artistically risky. DreamForgeX takes a different path: we run raw open-source Flux models with the safety checker switched off, so the prompt that triggered a \"this request violates our policy\" wall elsewhere simply renders here. No prompt-laundering, no euphemisms, no guessing which word tripped the filter. You describe the image you actually want, and the model generates it.\n\nThis is genuinely unfiltered generation, not a relaxed setting. Because we own and operate the GPUs, there's no third-party provider waiting to ban your account over its acceptable-use policy. Every free account gets 3 free previews, everything you create is private by default, and you can unlock an Uncensored Pass from $4.99 a day ($12 for 7 days or $19 for 30 days with Bitcoin; $19.99 for either by card) using Card / Apple Pay via DreamForgeX Credit Packs or anonymously with Bitcoin (on-chain and Lightning). One compliance note: every image is 100% AI-generated, strictly 18+, and depicts fictional characters only. We do not allow content involving real, identifiable individuals or any illegal subject matter, full stop.",
+    "intro": "Most AI art tools run a hidden safety checker that silently rewrites or rejects anything mature, edgy, or artistically risky. DreamForgeX takes a different path: we run raw open-source Flux models with the safety checker switched off, so the prompt that triggered a \"this request violates our policy\" wall elsewhere simply renders here. No prompt-laundering, no euphemisms, no guessing which word tripped the filter. You describe the image you actually want, and the model generates it.\n\nThis is genuinely unfiltered generation, not a relaxed setting. Because we own and operate the GPUs, there's no third-party provider waiting to ban your account over its acceptable-use policy. One compliance note: every image is 100% AI-generated, strictly 18+, and depicts fictional characters only. We do not allow content involving real, identifiable individuals or any illegal subject matter, full stop. Use DreamForgeX credits to unlock a pass, or buy a credit pack with a card or Apple Pay. Credit packs start at $4.99.",
     "bullets": [
       "Safety checker OFF on raw open-source Flux models, the censorship layer most platforms hard-wire is simply not in the pipeline here",
       "Try 3 free previews on a free account with no credit card required before unlocking a pass",
       "Prompts that get rejected, blurred, or auto-rewritten on Midjourney, DALL-E, and Adobe just work, no keyword games required",
       "Private by default: your generations are never posted to a public feed, gallery, or 'explore' page, ever",
-      "Dual checkout: unlock from $4.99 for a day pass ($12 for 7 days or $19 for 30 days with Bitcoin; $19.99 for either by card) with Card / Apple Pay (via Credit Packs) or anonymous Bitcoin (on-chain and Lightning)"
+      "Use DreamForgeX credits to unlock a pass, or buy a credit pack with a card or Apple Pay. Credit packs start at $4.99."
     ],
     "sampleConcepts": [
       "a moody chiaroscuro figure study lit by a single candle, oil-painting texture",
@@ -96,23 +96,23 @@ export const UNCENSORED_LANDINGS: Record<string, UncensoredLanding> = {
         "a": "Yes, and these are non-negotiable. Every image must be 100% AI-generated and feature fictional, adult characters only. We do not permit content depicting real or identifiable people, celebrity likenesses, or any minors or illegal subject matter. Unfiltered means no arbitrary artistic censorship, not a free pass for illegal content."
       },
       {
-        "q": "How private is this, and how can I pay?",
-        "a": "Your generations are private by default and are never published to any public gallery or feed. You get 3 free previews first, and then an Uncensored Pass (from $4.99 a day; $12 for 7 days or $19 for 30 days with Bitcoin, $19.99 for either by card) can be unlocked with Card / Apple Pay via standard DreamForgeX Credit Packs or purchased anonymously with Bitcoin (on-chain or Lightning)."
+        "q": "How do I pay, and are my creations private?",
+        "a": "Use DreamForgeX credits to unlock a pass, or buy a credit pack with a card or Apple Pay. Credit packs start at $4.99. Creations are private by default and do not appear in the public gallery."
       }
     ]
   },
   "no-restrictions": {
     "slug": "no-restrictions",
     "title": "AI Image Generator No Restrictions | DreamForgeX",
-    "metaDescription": "AI image generator with no restrictions beyond the law. 3 free previews, unfiltered Flux & Wan 2.2 GPUs, private by default. Card, Apple Pay or BTC. 18+.",
+    "metaDescription": "AI image generator with no restrictions beyond the law. 3 free previews, unfiltered Flux & Wan 2.2 GPUs, private by default. Unlock with credits. 18+.",
     "h1": "AI Image Generator With No Restrictions",
-    "intro": "Most AI image tools say \"no\" before you even finish typing. A flagged word, a mature theme, an artistic nude, a violent fantasy scene — rejected, blurred, or silently sanitized. DreamForgeX is built the opposite way: an AI image generator with no restrictions beyond the actual legal lines. If your prompt describes fictional adults, it just renders. No keyword blocklist, no \"this violates our content policy,\" no creativity tax. The same unfiltered open-source Flux models that mainstream platforms lock down, running raw on hardware we own.\n\nThe reason we can do this is simple — we host our own GPUs. There's no third-party cloud provider's acceptable-use policy waiting to ban your account, throttle your prompt, or flag your render. Every image you make is private by default and never shown publicly, you get 3 free previews to test it out, and you can unlock your Uncensored Pass with Card / Apple Pay (via Credit Packs) or anonymously with Bitcoin (on-chain and Lightning). The only rules that exist are the ones we will never break: 100% AI-generated, fictional characters only, and strictly 18+. Within that boundary, the restrictions are gone.",
+    "intro": "Most AI image tools say \"no\" before you even finish typing. A flagged word, a mature theme, an artistic nude, a violent fantasy scene — rejected, blurred, or silently sanitized. DreamForgeX is built the opposite way: an AI image generator with no restrictions beyond the actual legal lines. If your prompt describes fictional adults, it just renders. No keyword blocklist, no \"this violates our content policy,\" no creativity tax. The same unfiltered open-source Flux models that mainstream platforms lock down, running raw on hardware we own.\n\nThe reason we can do this is simple — we host our own GPUs. There's no third-party cloud provider's acceptable-use policy waiting to ban your account, throttle your prompt, or flag your render. The only rules that exist are the ones we will never break: 100% AI-generated, fictional characters only, and strictly 18+. Within that boundary, the restrictions are gone. Use DreamForgeX credits to unlock a pass, or buy a credit pack with a card or Apple Pay. Credit packs start at $4.99.",
     "bullets": [
       "No content filter and no prompt blocklist — words and themes other generators auto-reject are simply rendered, not flagged",
       "3 free previews included on every free account with no credit card required upfront",
       "Unfiltered open-source Flux models run raw on GPUs we own — no third-party cloud AUP to suspend your account or kill your prompt mid-render",
       "Private by default: every image is yours alone, never posted to a public feed, gallery, or training set",
-      "Pay your way — Uncensored Passes from $4.99 a day ($12 for 7 days or $19 for 30 days with Bitcoin; $19.99 for either by card) unlock instantly via Card / Apple Pay Credit Packs or anonymous Bitcoin (on-chain and Lightning)"
+      "Use DreamForgeX credits to unlock a pass, or buy a credit pack with a card or Apple Pay. Credit packs start at $4.99."
     ],
     "sampleConcepts": [
       "a sword-and-sorcery battlefield at dusk, blood-red sky, fallen banners",
@@ -136,63 +136,23 @@ export const UNCENSORED_LANDINGS: Record<string, UncensoredLanding> = {
         "a": "Because we run the models on our own self-hosted GPUs. The big tools are renting cloud compute and are bound by that provider's acceptable-use policy, plus the censorship trained into their proprietary models. We use unfiltered open-source Flux weights on hardware nobody can revoke, so there's no external party to flag prompts or ban accounts."
       },
       {
-        "q": "Is it private, and how do I pay?",
-        "a": "Yes. Every image you generate is private by default — never shown in a public feed, gallery, or shared dataset. After your 3 free previews, Uncensored Passes start at $4.99 for a day pass ($12 for 7 days or $19 for 30 days with Bitcoin; $19.99 for either by card) and can be unlocked with Card / Apple Pay via DreamForgeX Credit Packs or paid anonymously with Bitcoin (on-chain or Lightning)."
-      }
-    ]
-  },
-  "private-crypto": {
-    "slug": "private-crypto",
-    "title": "Private AI Image Generator, Pay With Crypto | DreamForgeX",
-    "metaDescription": "A private, uncensored AI image generator you pay for anonymously with crypto. No card, no name, no trace. Every generation stays private by default. 18+.",
-    "h1": "Private AI Image Generator You Pay For With Crypto",
-    "intro": "Most \"AI image generators\" want your credit card, your email, and your trust that they won't log every prompt to your name. DreamForgeX is built for the opposite. This is a private AI image generator you pay for with crypto, so there's no card on file, no billing address, and no real identity tied to what you create. You buy an Uncensored Pass with Bitcoin, and you're in. No bank statement line item, no payment processor watching your prompts.\n\nPrivacy isn't a toggle here, it's the default. Your generations are never posted to a public feed, never used to train models you didn't agree to, and never surfaced in a community gallery. It's just you and your own private workspace, running on our self-hosted GPUs so no third-party platform can flag, throttle, or ban your account over a prompt. Everything is 100% AI-generated and limited to fictional characters only. Mature and NSFW artistic themes are allowed; depictions of real, identifiable people are not.",
-    "bullets": [
-      "Pay anonymously with crypto, no credit card, no name, no billing address, no statement footprint",
-      "Generations are private by default, never published to a public feed or community gallery",
-      "Runs on our own self-hosted GPUs, so there's no third-party processor or platform watching your prompts",
-      "No content filter blocking mature, artistic, or NSFW concepts that other tools silently reject",
-      "Uncensored Passes start at $4.99 for a day pass, or $19 for 30 days, paid in Bitcoin, no subscription trap"
-    ],
-    "sampleConcepts": [
-      "a moody noir boudoir portrait lit by a single window slat",
-      "a fictional fantasy sorceress in sheer enchanted silk on a moonlit balcony",
-      "an anonymous masquerade-ball figure in candlelight, half in shadow",
-      "a cyberpunk femme fatale in latex under neon rain, fully fictional",
-      "a private film-grain pinup study in the style of a 1970s Polaroid",
-      "a fictional pin-up android with chrome skin reclining on velvet"
-    ],
-    "faq": [
-      {
-        "q": "How do I pay with crypto, and which coins work?",
-        "a": "At checkout we show a Bitcoin invoice: Lightning, or a one-time on-chain address and amount. Lightning settles as soon as it is paid. An on-chain payment activates your Uncensored Pass as soon as it is seen — usually seconds after you send, without waiting for a block. There's no card form, no name field, and nothing for a bank to itemize."
-      },
-      {
-        "q": "Is it actually anonymous, or do you still track me?",
-        "a": "There's no credit card and no real-name requirement, so payment itself carries no identity. We don't sell data or run third-party ad trackers on your workspace. If you want maximum separation, use a throwaway login email and a fresh Bitcoin address. The less you give us, the less there is to tie back to you."
-      },
-      {
-        "q": "Are my generations ever shown publicly or used for training?",
-        "a": "No. Every image lands in your own private workspace only. Nothing is pushed to a public feed, a community gallery, or a 'trending' page, and we don't mine your private generations to train future models. Private by default means private, not opt-out."
-      },
-      {
-        "q": "What's allowed, and what's strictly off-limits?",
-        "a": "All content is 100% AI-generated and 18+, and you have full creative range across mature and NSFW artistic themes with no content filter getting in the way. The hard limits are non-negotiable: fictional characters only, no real or identifiable people, no celebrity or real-person likenesses, and absolutely nothing involving minors. Those categories are blocked, no exceptions."
+        "q": "How do I pay, and are my creations private?",
+        "a": "Use DreamForgeX credits to unlock a pass, or buy a credit pack with a card or Apple Pay. Credit packs start at $4.99. Creations are private by default and do not appear in the public gallery."
       }
     ]
   },
   "flux-uncensored": {
     "slug": "flux-uncensored",
     "title": "Flux Uncensored Online — No GPU Needed | DreamForgeX",
-    "metaDescription": "Run Flux uncensored online in your browser — no local GPU or setup. 3 free previews, private by default. Unlock via Card, Apple Pay, or Bitcoin. 18+ only.",
+    "metaDescription": "Run Flux uncensored online in your browser — no local GPU or setup. 3 free previews, private by default. Unlock with credits. 18+ only.",
     "h1": "Flux Uncensored, Online — No GPU, No Setup, No Filter",
-    "intro": "You came here because you wanted to run Flux without the safety checker bolted on — and you found out fast that \"local\" means a 24GB GPU, a Python environment that fights you, model weights to download, and an afternoon of troubleshooting CUDA before you generate a single image. DreamForgeX skips all of it. We host the unfiltered open-source Flux pipeline on our own GPUs, so you type a prompt in your browser and get the result. No ComfyUI graphs, no node spaghetti, no VRAM math, no driver errors.\n\nThis is the same uncensored Flux you'd run at home, minus the hardware bill and the weekend. Because the models live on our self-hosted infrastructure, there's no third-party AUP quietly rejecting your prompts and no cloud provider terms to trip over. Outputs are private by default — never posted to a public feed — you get 3 free previews on any free account, and you can unlock passes via Card / Apple Pay (Credit Packs) or anonymously with Bitcoin (on-chain and Lightning). Everything is 100% AI-generated, fictional characters only, strictly 18+.",
+    "intro": "You came here because you wanted to run Flux without the safety checker bolted on — and you found out fast that \"local\" means a 24GB GPU, a Python environment that fights you, model weights to download, and an afternoon of troubleshooting CUDA before you generate a single image. DreamForgeX skips all of it. We host the unfiltered open-source Flux pipeline on our own GPUs, so you type a prompt in your browser and get the result. No ComfyUI graphs, no node spaghetti, no VRAM math, no driver errors.\n\nThis is the same uncensored Flux you'd run at home, minus the hardware bill and the weekend. Because the models live on our self-hosted infrastructure, there's no third-party AUP quietly rejecting your prompts and no cloud provider terms to trip over. Everything is 100% AI-generated, fictional characters only, strictly 18+. Use DreamForgeX credits to unlock a pass, or buy a credit pack with a card or Apple Pay. Credit packs start at $4.99.",
     "bullets": [
       "Full uncensored Flux pipeline running in your browser — no 24GB GPU, no CUDA, no model downloads, no ComfyUI setup",
       "Hosted on our own self-hosted GPUs, so there's no safety checker and no third-party cloud AUP silently rejecting prompts",
       "Identical creative range to a local Flux install — artistic, mature and NSFW themes that Midjourney, DALL-E and Adobe refuse",
-      "Private by default: your generations are never shown publicly, and Uncensored Passes start at just $4.99 for a day pass, or $19 for 30 days",
-      "Start with 3 free previews, then unlock with Card / Apple Pay (via Credit Packs) or anonymous Bitcoin (on-chain and Lightning)"
+      "Creations are private by default and do not appear in the public gallery. Credit packs start at $4.99.",
+      "Start with 3 free previews, then unlock a pass with DreamForgeX credits. Credit packs start at $4.99."
     ],
     "sampleConcepts": [
       "a moody film-noir portrait lit by a single neon sign through venetian blinds",
@@ -213,7 +173,7 @@ export const UNCENSORED_LANDINGS: Record<string, UncensoredLanding> = {
       },
       {
         "q": "Are my generations private?",
-        "a": "Yes. Outputs are private by default and are never posted to a public gallery or shared feed. There's no community wall and no discovery page exposing what you make. Combined with anonymous crypto payment, nothing about your work is linked to a public profile or your real identity."
+        "a": "Yes. Outputs are private by default and are never posted to a public gallery or shared feed. There's no community wall and no discovery page exposing what you make."
       },
       {
         "q": "What's allowed, and what isn't?",
@@ -224,15 +184,15 @@ export const UNCENSORED_LANDINGS: Record<string, UncensoredLanding> = {
   "realistic": {
     "slug": "realistic",
     "title": "Realistic Uncensored AI Image Generator | DreamForgeX",
-    "metaDescription": "Generate photorealistic uncensored AI images with no filter. Self-hosted Flux GPUs, private by default, Card or Bitcoin pay. 18+, fictional characters only.",
+    "metaDescription": "Generate photorealistic uncensored AI images with no filter. Self-hosted Flux GPUs, private by default. Unlock with credits. 18+, fictional characters only.",
     "h1": "Realistic Uncensored AI Image Generator",
-    "intro": "Most \"realistic\" AI image tools quietly cap how far you can push. The moment a prompt drifts toward mature, sensual, or simply adult subject matter, the big platforms blur it, swap it, or refuse outright. DreamForgeX takes the opposite approach: a genuinely photorealistic engine with no content filter, tuned for true-to-life skin texture, natural lighting, believable anatomy, and the kind of cinematic depth that makes an image read as a real photograph rather than obvious AI art.\n\nWe run uncensored open-source Flux models on our own self-hosted GPUs, so there's no third-party acceptable-use policy waiting to reject your prompt. Generations are private by default and never shown publicly, and you can unlock an Uncensored Pass anonymously with crypto from $4.99 a day, or $19 / 30 days. Every image is 100% AI-generated and depicts fictional characters only. We do not create or allow images of real, identifiable people, and all content is strictly 18+.",
+    "intro": "Most \"realistic\" AI image tools quietly cap how far you can push. The moment a prompt drifts toward mature, sensual, or simply adult subject matter, the big platforms blur it, swap it, or refuse outright. DreamForgeX takes the opposite approach: a genuinely photorealistic engine with no content filter, tuned for true-to-life skin texture, natural lighting, believable anatomy, and the kind of cinematic depth that makes an image read as a real photograph rather than obvious AI art.\n\nWe run uncensored open-source Flux models on our own self-hosted GPUs, so there's no third-party acceptable-use policy waiting to reject your prompt. Every image is 100% AI-generated and depicts fictional characters only. We do not create or allow images of real, identifiable people, and all content is strictly 18+. Use DreamForgeX credits to unlock a pass, or buy a credit pack with a card or Apple Pay. Credit packs start at $4.99.",
     "bullets": [
       "Photoreal output engineered for lifelike skin, pores, natural light, and lens-accurate depth of field, not the plastic, over-smoothed look filtered tools produce",
       "No content filter: mature, sensual, and adult-themed photorealistic prompts that Midjourney, DALL-E, and Adobe reject simply render here",
       "Runs entirely on our own self-hosted GPUs, so there's no third-party AUP that can ban your prompts or your account mid-session",
       "Private by default: your realistic renders are never published, shared to a public feed, or shown to anyone but you",
-      "Anonymous crypto checkout, from $4.99 for a day pass or $19 for a 30-day Uncensored Pass, no credit card and no real name required"
+      "Use DreamForgeX credits to unlock a pass, or buy a credit pack with a card or Apple Pay. Credit packs start at $4.99."
     ],
     "sampleConcepts": [
       "A cinematic golden-hour portrait of a fictional woman on a balcony, shot on 85mm with shallow depth of field",
@@ -253,7 +213,7 @@ export const UNCENSORED_LANDINGS: Record<string, UncensoredLanding> = {
       },
       {
         "q": "Are my realistic renders kept private?",
-        "a": "Every generation is private by default. Your images are never posted to a public gallery, shared to a feed, or shown to other users. Because realistic NSFW work is sensitive, privacy isn't an upsell here, it's the standard. Combined with anonymous crypto payment, nothing ties a render back to your real identity."
+        "a": "Every generation is private by default. Your images are never posted to a public gallery, shared to a feed, or shown to other users. Because realistic NSFW work is sensitive, privacy isn't an upsell here, it's the standard."
       },
       {
         "q": "Can I create a photorealistic image of a specific real person or celebrity?",
@@ -264,15 +224,15 @@ export const UNCENSORED_LANDINGS: Record<string, UncensoredLanding> = {
   "anime": {
     "slug": "anime",
     "title": "Anime Uncensored AI Generator | DreamForgeX",
-    "metaDescription": "Generate uncensored anime art with no content filter. Mature illustrated characters, fictional only, private by default, crypto-paid. 18+ AI image generator.",
+    "metaDescription": "Generate uncensored anime art with no content filter. Mature illustrated characters, fictional only, private by default. 18+ AI image generator.",
     "h1": "Anime Uncensored AI Generator — Illustrated Art With No Content Filter",
-    "intro": "Most \"anime AI\" tools quietly cap how far you can push a character. Ask for anything mature, edgy, or even mildly suggestive and the prompt gets silently rewritten, blurred, or rejected. DreamForgeX is built differently. Our anime engine runs on uncensored, open-source Flux and anime-tuned diffusion models hosted on our own GPUs — so the prompts other generators refuse simply render. Clean linework, expressive faces, painterly shading, and full creative control over mature and NSFW themes, all in the styles you'd recognize from manga panels, cel-shaded keyframes, and modern illustrated splash art.\n\nEverything here is 100% AI-generated and limited to fictional, original characters — no real people, no likeness of any actual individual. Every account is 18+. Your generations are private by default and never published to a public feed, and you can unlock an Uncensored Pass anonymously with crypto from $4.99 a day, or $19 per 30 days — no card, no name, no third-party AUP looking over your shoulder.",
+    "intro": "Most \"anime AI\" tools quietly cap how far you can push a character. Ask for anything mature, edgy, or even mildly suggestive and the prompt gets silently rewritten, blurred, or rejected. DreamForgeX is built differently. Our anime engine runs on uncensored, open-source Flux and anime-tuned diffusion models hosted on our own GPUs — so the prompts other generators refuse simply render. Clean linework, expressive faces, painterly shading, and full creative control over mature and NSFW themes, all in the styles you'd recognize from manga panels, cel-shaded keyframes, and modern illustrated splash art.\n\nEverything here is 100% AI-generated and limited to fictional, original characters — no real people, no likeness of any actual individual. Every account is 18+. Use DreamForgeX credits to unlock a pass, or buy a credit pack with a card or Apple Pay. Credit packs start at $4.99.",
     "bullets": [
       "No content filter on anime prompts — mature, suggestive, and NSFW illustrated themes render instead of getting blocked or auto-rewritten",
       "Anime-tuned open-source models (Flux + illustrated diffusion checkpoints) for clean lineart, cel shading, and painterly splash-art looks",
       "Runs entirely on our self-hosted GPUs — no third-party provider AUP to ban your style or flag your prompts",
       "Private by default: nothing you create is posted to a public gallery or visible to anyone but you",
-      "Start with 3 free previews, then pay via Card / Apple Pay (Credit Packs) or anonymously with Bitcoin (on-chain and Lightning) — Uncensored Passes start at $4.99 a day, or $19 / 30 days, no card or real name required"
+      "Start with 3 free previews, then unlock a pass with DreamForgeX credits. Credit packs start at $4.99."
     ],
     "sampleConcepts": [
       "A silver-haired sword maiden in glowing cel-shaded armor under a blood-red moon",
@@ -296,23 +256,23 @@ export const UNCENSORED_LANDINGS: Record<string, UncensoredLanding> = {
         "a": "No. Everything is 100% AI-generated and restricted to fictional, original characters. We don't allow generating the likeness of real individuals, public figures, or celebrities — and that includes recreating named characters as a stand-in for a real person. Build your own original characters and the engine gives you full creative freedom."
       },
       {
-        "q": "How do I pay, and is it private?",
-        "a": "You unlock an Uncensored Pass anonymously with crypto from $4.99 a day, or $19 per 30 days — no credit card, no name, no billing trail. Your generations are private by default and never appear in a public feed. Because we run our own GPUs, there's no outside payment processor or model provider attaching an AUP to what you make."
+        "q": "How do I pay, and are my creations private?",
+        "a": "Use DreamForgeX credits to unlock a pass, or buy a credit pack with a card or Apple Pay. Credit packs start at $4.99. Creations are private by default and do not appear in the public gallery."
       }
     ]
   },
   "fantasy": {
     "slug": "fantasy",
     "title": "Fantasy Uncensored AI Art Generator | DreamForgeX",
-    "metaDescription": "Create fantasy uncensored AI art with no content filter. Open-source Flux models on our own GPUs, private by default, Card/Apple Pay or Bitcoin. 18+.",
+    "metaDescription": "Create fantasy uncensored AI art with no content filter. Open-source Flux models on our own GPUs, private by default. Unlock with credits. 18+.",
     "h1": "Fantasy Uncensored AI Art Generator",
-    "intro": "High fantasy was never meant to be sanitized. Yet the mainstream generators flatten your sorceresses into Sunday-school illustrations, refuse half your dark-elf prompts, and quietly strip the menace out of every demon lord. DreamForgeX runs unfiltered open-source Flux models on our own self-hosted GPUs, so the mature, mythical, and macabre corners of the genre render exactly as you imagine them — battle-scarred valkyries, seductive succubi, blood-soaked barbarian queens, and eldritch horrors that would trip any corporate safety filter.\n\nBecause there's no content filter in the pipeline, prompts that Midjourney, DALL-E, and Adobe reject simply work here. Everything is private by default and never displayed publicly, and you can unlock an Uncensored Pass from $4.99 a day, or $19 / 30 days paying anonymously with crypto — no card, no name attached. All output is 100% AI-generated depicting fictional characters only; nothing here references real individuals. Conjure the worlds the giants are too timid to render, with the depth, atmosphere, and adult edge that epic fantasy has always demanded.",
+    "intro": "High fantasy was never meant to be sanitized. Yet the mainstream generators flatten your sorceresses into Sunday-school illustrations, refuse half your dark-elf prompts, and quietly strip the menace out of every demon lord. DreamForgeX runs unfiltered open-source Flux models on our own self-hosted GPUs, so the mature, mythical, and macabre corners of the genre render exactly as you imagine them — battle-scarred valkyries, seductive succubi, blood-soaked barbarian queens, and eldritch horrors that would trip any corporate safety filter.\n\nBecause there's no content filter in the pipeline, prompts that Midjourney, DALL-E, and Adobe reject simply work here. All output is 100% AI-generated depicting fictional characters only; nothing here references real individuals. Conjure the worlds the giants are too timid to render, with the depth, atmosphere, and adult edge that epic fantasy has always demanded. Use DreamForgeX credits to unlock a pass, or buy a credit pack with a card or Apple Pay. Credit packs start at $4.99.",
     "bullets": [
       "No content filter on fantasy themes — succubi, demon lords, war-torn warrior queens and dark-elf scenes that mainstream tools auto-reject render without a fight",
       "Unfiltered open-source Flux models tuned for painterly fantasy detail: glowing runes, ornate armor, dragon scales, ethereal lighting and cinematic atmosphere",
       "Runs entirely on our own self-hosted GPUs, so no third-party AUP can ban your mythical or mature prompts mid-generation",
       "Private by default — every enchantress, beast and battlefield you create is yours alone and never shown publicly",
-      "Start with 3 free previews, then pay via Card / Apple Pay (Credit Packs) or anonymously with Bitcoin (on-chain and Lightning): Uncensored Passes start at $4.99 for a day pass, or $19 for 30 days, no card and no real name required"
+      "Start with 3 free previews, then unlock a pass with DreamForgeX credits. Credit packs start at $4.99."
     ],
     "sampleConcepts": [
       "a battle-scarred valkyrie in cracked obsidian armor standing over a frozen battlefield at dusk",
@@ -336,23 +296,23 @@ export const UNCENSORED_LANDINGS: Record<string, UncensoredLanding> = {
         "a": "Yes. Every image is private by default and never displayed in a public gallery or feed. Your enchantresses, beasts, and battle scenes stay yours alone. Because we self-host the GPUs, your prompts aren't subject to any third-party platform's review or AUP."
       },
       {
-        "q": "How do I pay, and can I stay anonymous?",
-        "a": "Uncensored Passes start at $4.99 for a day pass, or $19 for 30 days and you pay via Card / Apple Pay (Credit Packs) or anonymously with Bitcoin (on-chain and Lightning) — no credit card and no real name needed. Combined with our self-hosted infrastructure, that keeps your fantasy art creation private end to end."
+        "q": "How do I pay, and are my creations private?",
+        "a": "Use DreamForgeX credits to unlock a pass, or buy a credit pack with a card or Apple Pay. Credit packs start at $4.99. Creations are private by default and do not appear in the public gallery."
       }
     ]
   },
   "cyberpunk": {
     "slug": "cyberpunk",
     "title": "Cyberpunk Uncensored AI Art Generator | DreamForgeX",
-    "metaDescription": "Generate uncensored cyberpunk and sci-fi AI art with zero filters. Self-hosted Flux GPUs, private by default, from $4.99 via Card or Bitcoin. 18+ AI-only.",
+    "metaDescription": "Generate uncensored cyberpunk and sci-fi AI art with zero filters. Self-hosted Flux GPUs, private by default, from $4.99 with credits. 18+ AI-only.",
     "h1": "Cyberpunk Uncensored AI Art Generator",
-    "intro": "Neon-soaked megacities, chrome-laced rebels, rain-slick alleys lit by holographic ads — the cyberpunk aesthetic was built on edge, danger, and grit. So why do mainstream generators keep sanitizing it? Midjourney, DALL-E and Adobe routinely flag the exact tension that makes the genre work: the leather and latex, the mature dystopian themes, the bold pinup and street-samurai energy. DreamForgeX runs no content filter. The prompts those tools reject just render here.\n\nWe power every image on our own self-hosted GPUs running unfiltered open-source Flux models, so there's no third-party acceptable-use policy waiting to ban your account mid-project. Your generations are private by default — never published to a public feed, never shown to anyone but you. And you can pay via Card / Apple Pay (Credit Packs) or anonymously with Bitcoin (on-chain and Lightning), no card or real name required. Every output is 100% AI-generated, depicts fictional characters only, and is strictly for adults 18 and over. Build the neon future you actually imagined, not the watered-down version a filter will allow.",
+    "intro": "Neon-soaked megacities, chrome-laced rebels, rain-slick alleys lit by holographic ads — the cyberpunk aesthetic was built on edge, danger, and grit. So why do mainstream generators keep sanitizing it? Midjourney, DALL-E and Adobe routinely flag the exact tension that makes the genre work: the leather and latex, the mature dystopian themes, the bold pinup and street-samurai energy. DreamForgeX runs no content filter. The prompts those tools reject just render here.\n\nWe power every image on our own self-hosted GPUs running unfiltered open-source Flux models, so there's no third-party acceptable-use policy waiting to ban your account mid-project. Your generations are private by default — never published to a public feed, never shown to anyone but you. Every output is 100% AI-generated, depicts fictional characters only, and is strictly for adults 18 and over. Build the neon future you actually imagined, not the watered-down version a filter will allow. Use DreamForgeX credits to unlock a pass, or buy a credit pack with a card or Apple Pay. Credit packs start at $4.99.",
     "bullets": [
       "No content filter on cyberpunk themes: mature dystopian scenes, leather-and-chrome pinups, and gritty street-samurai concepts render without the rejections you hit on Midjourney or DALL-E",
       "Unfiltered open-source Flux models tuned for neon lighting, wet-pavement reflections, holographic signage, and cinematic sci-fi atmosphere out of the box",
       "Runs entirely on our own self-hosted GPUs — no OpenAI, Adobe, or third-party AUP that can ban your account for mature sci-fi art",
       "Private by default: every cyberpunk render is yours alone, never posted to a public gallery or shared feed",
-      "Start with 3 free previews, then pay via Card / Apple Pay (Credit Packs) or anonymously with Bitcoin (on-chain and Lightning) — Uncensored Passes start at $4.99 for a day pass, or $19 for 30 days, no card, no real name, no billing trail"
+      "Start with 3 free previews, then unlock a pass with DreamForgeX credits. Credit packs start at $4.99."
     ],
     "sampleConcepts": [
       "A neon-lit android femme fatale in a rain-soaked Neo-Tokyo alley, holographic ads reflecting in the puddles",
@@ -376,23 +336,23 @@ export const UNCENSORED_LANDINGS: Record<string, UncensoredLanding> = {
         "a": "Every render is private by default. Nothing is published to a public feed, community gallery, or shown to other users. Your cyberpunk concepts stay yours — generated on our own GPUs and kept off any shared surface."
       },
       {
-        "q": "How do I pay, and is it anonymous?",
-        "a": "Uncensored Passes start at $4.99 for a day pass, or $19 for 30 days, payable via Card / Apple Pay (Credit Packs) or anonymously with Bitcoin (on-chain and Lightning). There's no credit card, no real name, and no billing trail — just an anonymous, private workflow from payment to generation."
+        "q": "How do I pay, and are my creations private?",
+        "a": "Use DreamForgeX credits to unlock a pass, or buy a credit pack with a card or Apple Pay. Credit packs start at $4.99. Creations are private by default and do not appear in the public gallery."
       }
     ]
   },
   "midjourney-nsfw-alternative": {
     "slug": "midjourney-nsfw-alternative",
     "title": "Midjourney NSFW Alternative — No Filter | DreamForgeX",
-    "metaDescription": "Midjourney bans NSFW outright. DreamForgeX is the uncensored alternative: no filter, 3 free previews, private GPUs, Card/Apple Pay or Bitcoin. 18+ only.",
+    "metaDescription": "Midjourney bans NSFW outright. DreamForgeX is the uncensored alternative: no filter, 3 free previews, private GPUs. Unlock with credits. 18+ only.",
     "h1": "The Midjourney NSFW Alternative That Actually Has No Filter",
-    "intro": "If you have ever watched Midjourney reject a prompt, swap your word for a blocked-term warning, or mute you for \"tripping the filter,\" you already know the truth: Midjourney does not do NSFW, and it never will. Its Terms of Service ban adult and mature content outright, and the model is moderated at every step — there is no setting, no toggle, and no \"mature mode\" hidden in the dashboard. People keep searching for a Midjourney NSFW alternative because the answer inside Midjourney simply does not exist.\n\nDreamForgeX is built for exactly that gap. We run unfiltered open-source Flux models on our own self-hosted GPUs, so there is no third-party moderation layer and no acceptable-use policy quietly killing your render. Prompts Midjourney refuses just work here — artistic nudes, mature pinups, dark fantasy, fetish-coded fashion, the whole range MJ walls off. You stay private by default and pay via Card / Apple Pay (Credit Packs) or anonymously with Bitcoin (on-chain and Lightning), so nothing about your work touches a card statement or a public feed.",
+    "intro": "If you have ever watched Midjourney reject a prompt, swap your word for a blocked-term warning, or mute you for \"tripping the filter,\" you already know the truth: Midjourney does not do NSFW, and it never will. Its Terms of Service ban adult and mature content outright, and the model is moderated at every step — there is no setting, no toggle, and no \"mature mode\" hidden in the dashboard. People keep searching for a Midjourney NSFW alternative because the answer inside Midjourney simply does not exist.\n\nDreamForgeX is built for exactly that gap. We run unfiltered open-source Flux models on our own self-hosted GPUs, so there is no third-party moderation layer and no acceptable-use policy quietly killing your render. Prompts Midjourney refuses just work here — artistic nudes, mature pinups, dark fantasy, fetish-coded fashion, the whole range MJ walls off. Use DreamForgeX credits to unlock a pass, or buy a credit pack with a card or Apple Pay. Credit packs start at $4.99.",
     "bullets": [
       "No content filter, period — the artistic and mature prompts Midjourney bounces render here without word-swaps, mutes, or warnings",
       "Self-hosted GPUs running open-source Flux — no Midjourney AUP, no Discord moderation, no third-party processor deciding what you're allowed to make",
       "Private by default — unlike Midjourney's public Discord-first gallery, your generations are never posted, indexed, or shared anywhere",
-      "Pay anonymously with Bitcoin via BTCPay, on-chain or Lightning — no card, no subscription tied to your name, no awkward 'AI image' line item",
-      "From $4.99 for a day pass; $19 for 30 days plus 500 bonus credits — one-time, no auto-renew, cheaper than a Midjourney Standard plan that still won't do this"
+      "Use DreamForgeX credits to unlock a pass, or buy a credit pack with a card or Apple Pay. Credit packs start at $4.99.",
+      "Unlock a Day, Week, or 30-Day Pass with DreamForgeX credits. Each pass is a one-time unlock."
     ],
     "sampleConcepts": [
       "A moody chiaroscuro boudoir portrait lit by a single window",
@@ -416,8 +376,8 @@ export const UNCENSORED_LANDINGS: Record<string, UncensoredLanding> = {
         "a": "Yes. Midjourney is Discord-first and public by default. On DreamForgeX, anything you make in uncensored mode is private by default — it can never enter a public gallery or be exposed on a public share link."
       },
       {
-        "q": "Why pay via Card / Apple Pay (Credit Packs) or anonymously with Bitcoin (on-chain and Lightning) instead of a card like Midjourney uses?",
-        "a": "Card networks and processors prohibit adult content in their terms, which is why Midjourney can't offer it. Paying with Bitcoin through a BTCPay invoice, on-chain or by Lightning, keeps this tier available and keeps your billing private and discreet — no card, no recurring charge with your name on it."
+        "q": "How do I pay for a pass?",
+        "a": "Card networks and processors prohibit adult content in their terms, which is why Midjourney can't offer it. Use DreamForgeX credits to unlock a pass, or buy a credit pack with a card or Apple Pay. Credit packs start at $4.99."
       },
       {
         "q": "What's allowed, and what isn't?",
@@ -428,15 +388,15 @@ export const UNCENSORED_LANDINGS: Record<string, UncensoredLanding> = {
   "civitai-alternative-online": {
     "slug": "civitai-alternative-online",
     "title": "Civitai Alternative Online, No GPU | DreamForgeX",
-    "metaDescription": "Need a Civitai alternative online with no GPU? Run unfiltered Flux & Wan 2.2 in your browser — 3 free previews, private, Card or Bitcoin checkout. 18+.",
+    "metaDescription": "Need a Civitai alternative online with no GPU? Run unfiltered Flux & Wan 2.2 in your browser — 3 free previews, private by default. Unlock with credits. 18+.",
     "h1": "The Civitai Alternative That Runs Online — No GPU, No Card, No Filter",
-    "intro": "If you came to Civitai to generate mature art and found the doors closing, you already know why. In May 2025 Civitai lost its card processor and pulled large swaths of adult content offline to stay solvent — the same playbook every card-dependent platform eventually runs. DreamForgeX is the Civitai alternative online that doesn't have that problem, because we don't depend on Visa or Mastercard's content rules: you pay via Card / Apple Pay (Credit Packs) or anonymously with Bitcoin (on-chain and Lightning), and the lights stay on.\n\nBetter still, you don't need a GPU. Civitai-style generation usually means renting a 4090, wrestling ComfyUI, or hunting for a working LoRA. Here it's all hosted — unfiltered open-source Flux models run on our own self-hosted GPUs, so prompts other tools silently reject simply work. No installs, no VRAM math, no third-party AUP to ban you mid-render. Just type your concept and generate. Everything is 18+, 100% AI-generated, fictional characters only — no real individuals, ever.",
+    "intro": "If you came to Civitai to generate mature art and found the doors closing, you already know why. In May 2025 Civitai lost its card processor and pulled large swaths of adult content offline to stay solvent — the same playbook every card-dependent platform eventually runs.\n\nBetter still, you don't need a GPU. Civitai-style generation usually means renting a 4090, wrestling ComfyUI, or hunting for a working LoRA. Here it's all hosted — unfiltered open-source Flux models run on our own self-hosted GPUs, so prompts other tools silently reject simply work. No installs, no VRAM math, no third-party AUP to ban you mid-render. Just type your concept and generate. Everything is 18+, 100% AI-generated, fictional characters only — no real individuals, ever. Use DreamForgeX credits to unlock a pass, or buy a credit pack with a card or Apple Pay. Credit packs start at $4.99.",
     "bullets": [
       "No GPU required — hosted generation on our own self-hosted GPUs; skip the 4090 rental, the ComfyUI setup, and the broken-LoRA hunt entirely",
       "No content filter — the unfiltered Flux models render mature and artistic prompts that Civitai's post-2025 restrictions now block",
-      "Crypto-paid and processor-proof — pay anonymously with Bitcoin, so no card processor can pull the plug on adult content",
+      "Use DreamForgeX credits to unlock a pass, or buy a credit pack with a card or Apple Pay. Credit packs start at $4.99.",
       "Private by default — your generations are never posted to a public feed, model page, or gallery the way Civitai uploads are",
-      "Uncensored Passes start at $4.99 a day, or $19 for 30 days — flat access, no per-image surge, no card on file, no real-name account"
+      "Pick a Day, Week, or 30-Day Pass. Use credits you already have or buy a credit pack."
     ],
     "sampleConcepts": [
       "a moody film-noir boudoir portrait lit by a single venetian-blind window",
@@ -453,7 +413,7 @@ export const UNCENSORED_LANDINGS: Record<string, UncensoredLanding> = {
       },
       {
         "q": "Why did Civitai restrict adult content, and how is DreamForgeX different?",
-        "a": "In May 2025 Civitai lost its card payment processor and removed or restricted a large amount of adult material to keep operating, because card networks impose strict content rules on the businesses they fund. DreamForgeX sidesteps that dependency entirely: payment is anonymous crypto (Bitcoin), so there's no processor whose content policy can force us to censor or shut down. Crypto survives where cards ban adult."
+        "a": "In May 2025 Civitai lost its card payment processor and removed or restricted a large amount of adult material to keep operating, because card networks impose strict content rules on the businesses they fund. DreamForgeX runs its own generation infrastructure and uses DreamForgeX credits for passes."
       },
       {
         "q": "Is it really uncensored?",
@@ -461,26 +421,26 @@ export const UNCENSORED_LANDINGS: Record<string, UncensoredLanding> = {
       },
       {
         "q": "How private are my generations compared to Civitai?",
-        "a": "Far more private. On Civitai, images and models often live on public pages and feeds by design. On DreamForgeX every generation is private by default — it is never published to a public gallery, profile, or model page. Combined with crypto checkout and no real-name account requirement, there's no public trail tied to your work."
+        "a": "Far more private. On Civitai, images and models often live on public pages and feeds by design. On DreamForgeX every generation is private by default — it is never published to a public gallery, profile, or model page."
       },
       {
-        "q": "What does it cost and how do I pay?",
-        "a": "Uncensored Passes start at $4.99 for a day pass, or $19 for 30 days of access plus bonus credits — flat, with no per-image surge pricing and no card stored on file. You pay anonymously with Bitcoin. Because there's no card processor in the loop, your payment can't be used to throttle or ban the content you generate."
+        "q": "How do I pay for a pass?",
+        "a": "Use DreamForgeX credits to unlock a pass, or buy a credit pack with a card or Apple Pay. Credit packs start at $4.99."
       }
     ]
   },
   "stable-diffusion-no-filter-online": {
     "slug": "stable-diffusion-no-filter-online",
     "title": "Stable Diffusion No Filter Online | DreamForgeX",
-    "metaDescription": "Run Stable Diffusion with no filter online — no install, no GPU, no content blocks. Uncensored Flux models on our own GPUs. Private, crypto-paid, 18+.",
+    "metaDescription": "Run Stable Diffusion with no filter online — no install, no GPU, no content blocks. Uncensored Flux models on our own GPUs. Private, 18+.",
     "h1": "Stable Diffusion No Filter, Online — No Install, No GPU Required",
-    "intro": "You went local for one reason: the hosted tools kept rejecting your prompts. Running Stable Diffusion on your own machine meant no safety checker, no scolding refusals, total control — but also CUDA errors at midnight, 12GB VRAM ceilings, model downloads that eat your SSD, and a render queue of one. DreamForgeX gives you that exact same no-filter freedom, except it runs in your browser. We host uncensored, open-source Flux and SD-lineage checkpoints on our own GPUs, with the safety classifier removed at the pipeline level — not toned down, removed.\n\nThat means the mature, artistic, and NSFW prompts you fled to local installs to render just work here, instantly, on hardware far beyond a consumer card. No Python, no torch version hell, no \"out of memory.\" Everything stays private by default and is paid for anonymously with crypto. Strictly 18+: all output is 100% AI-generated, fictional characters only — no real, identifiable people. If you only left for the GPU, this is your install-free way back.",
+    "intro": "You went local for one reason: the hosted tools kept rejecting your prompts. Running Stable Diffusion on your own machine meant no safety checker, no scolding refusals, total control — but also CUDA errors at midnight, 12GB VRAM ceilings, model downloads that eat your SSD, and a render queue of one. DreamForgeX gives you that exact same no-filter freedom, except it runs in your browser. We host uncensored, open-source Flux and SD-lineage checkpoints on our own GPUs, with the safety classifier removed at the pipeline level — not toned down, removed.\n\nThat means the mature, artistic, and NSFW prompts you fled to local installs to render just work here, instantly, on hardware far beyond a consumer card. Strictly 18+: all output is 100% AI-generated, fictional characters only — no real, identifiable people. If you only left for the GPU, this is your install-free way back. Use DreamForgeX credits to unlock a pass, or buy a credit pack with a card or Apple Pay. Credit packs start at $4.99.",
     "bullets": [
       "Same no-filter pipeline you ran locally — the SD safety checker is removed, not softened, so prompts hosted tools reject simply render",
       "Zero setup: no Automatic1111, no ComfyUI graphs, no model downloads, no torch/CUDA debugging — open a browser and generate",
       "Datacenter GPUs, not your 8GB card: bigger resolutions and faster renders than a local rig, with no out-of-memory crashes",
       "Uncensored open-source Flux + SD-lineage checkpoints on our OWN self-hosted GPUs, so no third-party cloud AUP can ban your account",
-      "Private by default and crypto-paid — your gallery is never public, and the Uncensored Pass — from $4.99 a day, or $19/30 days — needs no card or real name"
+      "Creations are private by default and do not appear in the public gallery. Use DreamForgeX credits to unlock a pass, or buy a credit pack with a card or Apple Pay. Credit packs start at $4.99."
     ],
     "sampleConcepts": [
       "a moody cyberpunk boudoir scene lit by neon rain through a window",
@@ -504,15 +464,15 @@ export const UNCENSORED_LANDINGS: Record<string, UncensoredLanding> = {
         "a": "No. We own and operate the GPUs ourselves, so there's no upstream cloud provider AUP to violate or get flagged by. That's the whole reason people run SD locally — to escape someone else's terms. We give you that independence without making you maintain the hardware."
       },
       {
-        "q": "How private is it, and how does crypto payment work?",
-        "a": "Your generations are private by default and never shown publicly — no community feed, no shared gallery. Uncensored Passes start at $4.99 for a day pass, or $19 for 30 days, paid anonymously with crypto, so there's no card and no real name required. You get local-style privacy without keeping any files on your own machine."
+        "q": "How do I pay, and are my creations private?",
+        "a": "Use DreamForgeX credits to unlock a pass, or buy a credit pack with a card or Apple Pay. Credit packs start at $4.99. Creations are private by default and do not appear in the public gallery."
       }
     ]
   },
   "ai-video-generator-uncensored": {
     "slug": "ai-video-generator-uncensored",
     "title": "Uncensored AI Video Generator | DreamForgeX",
-    "metaDescription": "Uncensored AI video generator running Wan 2.2 on dedicated GPUs. Text-to-video & image-to-video with no filter, private by default, Card or Bitcoin. 18+.",
+    "metaDescription": "Uncensored AI video generator running Wan 2.2 on dedicated GPUs. Text-to-video & image-to-video with no filter, private by default. Unlock with credits. 18+.",
     "h1": "The Uncensored AI Video Generator",
     "intro": "Image generators finally have an uncensored option — video is where everyone else still slams the door. Runway, Kling, Google Veo, and every hosted API reject mature prompts outright, because they rent compute under acceptable-use policies that forbid it. DreamForgeX runs the open-source Wan 2.2 video model on our own self-hosted GPUs, so there is no upstream provider to override your prompt or ban your account. You describe the scene and get a short clip, with no content filter in the pipeline.\n\nThis is genuine text-to-video, not a slideshow: real generated motion from a single prompt, in portrait, landscape, or square. Everything you make is private by default — never posted to a public feed and never used as training data — and video is included with the same Uncensored Pass that unlocks images, drawn from your credit balance. One compliance note: every clip is 100% AI-generated, strictly 18+, depicts fictional characters only, and never real, identifiable individuals or any illegal subject matter.",
     "bullets": [
@@ -520,7 +480,7 @@ export const UNCENSORED_LANDINGS: Record<string, UncensoredLanding> = {
       "Runs on our own self-hosted GPUs, so no third-party acceptable-use policy can override your prompt or ban your account.",
       "Choose portrait, landscape, or square, with real generated motion from a single prompt.",
       "Private by default: clips are yours alone, never posted to a public gallery, never used as training data.",
-      "Included with the Uncensored Pass and paid anonymously with crypto — no card, no billing name, no paper trail."
+      "Included with the Uncensored Pass, which you unlock with DreamForgeX credits."
     ],
     "sampleConcepts": [
       "A neon-drenched cyberpunk dancer moving under flickering holograms, slow motion",
@@ -539,7 +499,7 @@ export const UNCENSORED_LANDINGS: Record<string, UncensoredLanding> = {
   "image-to-video-nsfw": {
     "slug": "image-to-video-nsfw",
     "title": "Image to Video NSFW — Animate Your AI Images | DreamForgeX",
-    "metaDescription": "Turn your uncensored AI images into short videos. NSFW image-to-video on self-hosted Wan 2.2 GPUs, no content filter, private by default, crypto pay. 18+.",
+    "metaDescription": "Turn your uncensored AI images into short videos. NSFW image-to-video on self-hosted Wan 2.2 GPUs, no content filter, private by default. 18+.",
     "h1": "NSFW Image-to-Video: Animate Your Own Generations",
     "intro": "You generated the perfect uncensored image — now make it move. DreamForgeX image-to-video takes a still you created here and animates it into a short clip using the open-source Wan 2.2 model on our own GPUs. Because you're animating your own AI-generated, fully synthetic image, there's no real-person or upload ambiguity: you describe the motion you want, and the model brings the frame to life.\n\nEvery hosted video API refuses this, so it only exists on infrastructure we own and operate. You pick one of your uncensored generations, describe the movement — a slow turn, drifting hair, a gentle camera push — and get a private clip back in a few minutes. It's included with the Uncensored Pass and drawn from your credits. Compliance, as always: 100% AI-generated, 18+, fictional characters only, never real or identifiable individuals.",
     "bullets": [
@@ -547,7 +507,7 @@ export const UNCENSORED_LANDINGS: Record<string, UncensoredLanding> = {
       "Runs the open-source Wan 2.2 image-to-video model on our own self-hosted GPUs — no hosted API will do this.",
       "You animate your own fully-synthetic generations only, so there's no upload or real-person ambiguity.",
       "Describe the motion — a slow turn, drifting hair, a camera push — in portrait, landscape, or square.",
-      "Private by default and included with the Uncensored Pass, paid anonymously with crypto."
+      "Creations are private by default and do not appear in the public gallery. Use DreamForgeX credits to unlock a pass, or buy a credit pack with a card or Apple Pay. Credit packs start at $4.99."
     ],
     "sampleConcepts": [
       "Slow turn toward the camera with a soft smile",
@@ -566,15 +526,15 @@ export const UNCENSORED_LANDINGS: Record<string, UncensoredLanding> = {
   "nsfw-ai-video-generator": {
     "slug": "nsfw-ai-video-generator",
     "title": "NSFW AI Video Generator | DreamForgeX",
-    "metaDescription": "A NSFW AI video generator with no content filter — open-source Wan 2.2 on self-hosted GPUs, text-to-video and image-to-video, private, crypto pay. 18+.",
+    "metaDescription": "A NSFW AI video generator with no content filter — open-source Wan 2.2 on self-hosted GPUs, text-to-video and image-to-video, private. 18+.",
     "h1": "NSFW AI Video Generator — No Filter",
-    "intro": "The mainstream AI video tools all draw the same line: no mature content, no exceptions, enforced by the cloud providers they rent from. DreamForgeX is built for the other side of that line. We run the open-source Wan 2.2 model on hardware we own, with no content filter between your prompt and the render — both text-to-video and image-to-video, so you can generate a clip from scratch or animate an uncensored still you made here.\n\nThere's no account to get banned by an upstream provider, no silent prompt rewriting, and no public exposure: every clip is private by default and never enters a gallery or feed. Video is included with the Uncensored Pass alongside images and drawn from your credits, and you pay via Card / Apple Pay (Credit Packs) or anonymously with Bitcoin (on-chain and Lightning). Standard compliance applies without exception: everything is 100% AI-generated, strictly 18+, depicts fictional characters only, and never involves real, identifiable people or any illegal material.",
+    "intro": "The mainstream AI video tools all draw the same line: no mature content, no exceptions, enforced by the cloud providers they rent from. DreamForgeX is built for the other side of that line. We run the open-source Wan 2.2 model on hardware we own, with no content filter between your prompt and the render — both text-to-video and image-to-video, so you can generate a clip from scratch or animate an uncensored still you made here.\n\nThere's no account to get banned by an upstream provider, no silent prompt rewriting, and no public exposure: every clip is private by default and never enters a gallery or feed. Standard compliance applies without exception: everything is 100% AI-generated, strictly 18+, depicts fictional characters only, and never involves real, identifiable people or any illegal material. Use DreamForgeX credits to unlock a pass, or buy a credit pack with a card or Apple Pay. Credit packs start at $4.99.",
     "bullets": [
       "No content filter on either text-to-video or image-to-video — mature prompts render as written.",
       "Open-source Wan 2.2 on our own GPUs; no hosted provider can override or ban your work.",
       "Generate a clip from a prompt, or animate an uncensored image you already made here.",
       "Private by default — never shown in any public gallery, feed, or share page.",
-      "Included with the Uncensored Pass, paid anonymously with crypto — no card, no real name."
+      "Included with the Uncensored Pass, which you unlock with DreamForgeX credits."
     ],
     "sampleConcepts": [
       "A moody boudoir scene lit by candlelight with a slow camera drift",
@@ -586,7 +546,7 @@ export const UNCENSORED_LANDINGS: Record<string, UncensoredLanding> = {
     "faq": [
       { "q": "Does it do both text-to-video and image-to-video?", "a": "Yes. You can generate a clip from a text prompt, or animate one of the uncensored images you created here (image-to-video). Both run on the open-source Wan 2.2 model on our own GPUs with no content filter." },
       { "q": "What are the limits?", "a": "Only legal ones. Every clip is fully AI-generated, fictional, and 18+. We categorically exclude minors and never generate real, identifiable individuals — a strict moderation gate refuses those prompts before anything renders." },
-      { "q": "How do I pay and stay anonymous?", "a": "Video is part of the Uncensored Pass — from $4.99 a day, or $19 for 30 days, payable via Card / Apple Pay (Credit Packs) or anonymously with Bitcoin (on-chain and Lightning), so there's no card number and no real name on a statement. Video draws from the credits the pass includes." },
+      { "q": "How do I pay, and are my creations private?", "a": "Use DreamForgeX credits to unlock a pass, or buy a credit pack with a card or Apple Pay. Credit packs start at $4.99. Creations are private by default and do not appear in the public gallery." },
       { "q": "Will anyone see what I make?", "a": "No. Every generation is private by default. Uncensored images and videos are explicitly barred from the public gallery, explore feed, and share links." }
     ]
   }
@@ -602,7 +562,7 @@ export const UNCENSORED_LANDINGS: Record<string, UncensoredLanding> = {
       "Prompts that return a content-policy error on Midjourney, DALL-E or Firefly are processed here exactly as you wrote them.",
       "Self-hosted GPUs, so no upstream provider's acceptable-use policy can override your prompt or close your account.",
       "Private by default: never posted to a gallery, never in the explore feed, never used as training data.",
-      "3 free previews before you pay. Passes start at $4.99 for 24 hours, paid anonymously in Bitcoin."
+      "Start with 3 free previews, then unlock a pass with DreamForgeX credits. Credit packs start at $4.99."
     ],
     "sampleConcepts": [
       "A twin-tailed anime heroine in a rain-soaked neon alley, cel shaded, dramatic rim light",
@@ -621,8 +581,8 @@ export const UNCENSORED_LANDINGS: Record<string, UncensoredLanding> = {
         "a": "Yes. Anime is one of four styles — alongside realistic, fantasy and artistic — and each steers the model differently. Pick the style, then describe the composition, lighting and mood you want in the prompt like you normally would."
       },
       {
-        "q": "How do I pay, and can it stay private?",
-        "a": "Passes start at $4.99 for 24 hours; a week is $12 and 30 days $19 with Bitcoin ($19.99 for either by card). They are payable via Card / Apple Pay (Credit Packs) or anonymously in Bitcoin (on-chain and Lightning) through BTCPay, on-chain or by Lightning — so there is no card number and no real name attached to a billing statement. Before you pay anything you get 3 free previews."
+        "q": "How do I pay, and are my creations private?",
+        "a": "Use DreamForgeX credits to unlock a pass, or buy a credit pack with a card or Apple Pay. Credit packs start at $4.99. Creations are private by default and do not appear in the public gallery."
       },
       {
         "q": "Will anyone see what I make?",
@@ -637,15 +597,15 @@ export const UNCENSORED_LANDINGS: Record<string, UncensoredLanding> = {
   "free-nsfw-ai-generator": {
     "slug": "free-nsfw-ai-generator",
     "title": "Free NSFW AI Generator — 3 Previews, No Card | DreamForgeX",
-    "metaDescription": "Try an uncensored NSFW AI image generator free. 3 free previews, no credit card, private by default. Passes from $4.99 in crypto if you want more. 18+.",
+    "metaDescription": "Try an uncensored NSFW AI image generator free. 3 free previews, no credit card, private by default. Passes from $4.99 with credits if you want more. 18+.",
     "h1": "Free NSFW AI Generator — Try It Before You Pay",
-    "intro": "Most \"free\" NSFW AI generators are one of three things: a bait page that wants your card before it renders anything, a Discord queue you wait in for twenty minutes, or a filtered tool that quietly refuses the prompt you actually came to write. DreamForgeX gives you 3 genuinely free uncensored previews. No credit card, no queue, no bait — sign up with an email and generate.\n\nThe previews run on the same uncensored open-source models as the paid tier, on our own GPUs, so what you see is what the product actually does rather than a watered-down teaser. They're watermarked and private. If you want to keep going, passes start at $4.99 for 24 hours and are payable via Card / Apple Pay (Credit Packs) or anonymously in Bitcoin (on-chain and Lightning), on-chain or by Lightning, so there's no card on file and no real name on a statement. All output is 100% AI-generated, depicts fictional characters only, and is intended for adults 18 and over.",
+    "intro": "Most \"free\" NSFW AI generators are one of three things: a bait page that wants your card before it renders anything, a Discord queue you wait in for twenty minutes, or a filtered tool that quietly refuses the prompt you actually came to write. DreamForgeX gives you 3 genuinely free uncensored previews. No credit card, no queue, no bait — sign up with an email and generate.\n\nThe previews run on the same uncensored open-source models as the paid tier, on our own GPUs, so what you see is what the product actually does rather than a watered-down teaser. They're watermarked and private. All output is 100% AI-generated, depicts fictional characters only, and is intended for adults 18 and over. Use DreamForgeX credits to unlock a pass, or buy a credit pack with a card or Apple Pay. Credit packs start at $4.99.",
     "bullets": [
       "3 free uncensored previews, no credit card and no payment details of any kind up front.",
       "Same uncensored models as the paid tier — the free previews are the real product, not a filtered demo.",
       "No Discord queue and no waiting room. Type the prompt, get the image.",
       "Private by default: previews are never posted publicly and never used as training data.",
-      "If you want more, passes start at $4.99 for 24 hours, paid anonymously in Bitcoin."
+      "Use DreamForgeX credits to unlock a pass, or buy a credit pack with a card or Apple Pay. Credit packs start at $4.99."
     ],
     "sampleConcepts": [
       "A chiaroscuro figure study lit by a single window",
@@ -664,8 +624,8 @@ export const UNCENSORED_LANDINGS: Record<string, UncensoredLanding> = {
         "a": "Volume and scope. The free previews are watermarked and limited to 3. A pass removes the preview cap, includes credits (60 on the day pass through 500 on the 30-day), and unlocks uncensored video generation as well as images."
       },
       {
-        "q": "How do I pay, and can it stay private?",
-        "a": "Passes start at $4.99 for 24 hours; a week is $12 and 30 days $19 with Bitcoin ($19.99 for either by card). They are payable via Card / Apple Pay (Credit Packs) or anonymously in Bitcoin (on-chain and Lightning) through BTCPay, on-chain or by Lightning — so there is no card number and no real name attached to a billing statement. Before you pay anything you get 3 free previews."
+        "q": "How do I pay, and are my creations private?",
+        "a": "Use DreamForgeX credits to unlock a pass, or buy a credit pack with a card or Apple Pay. Credit packs start at $4.99. Creations are private by default and do not appear in the public gallery."
       },
       {
         "q": "Will anyone see what I make?",
@@ -680,15 +640,15 @@ export const UNCENSORED_LANDINGS: Record<string, UncensoredLanding> = {
   "nsfw-ai-image-generator": {
     "slug": "nsfw-ai-image-generator",
     "title": "NSFW AI Image Generator — Uncensored, Private | DreamForgeX",
-    "metaDescription": "An NSFW AI image generator with no content filter — uncensored open models on self-hosted GPUs, private by default, crypto billing. 3 free previews. 18+.",
+    "metaDescription": "An NSFW AI image generator with no content filter — uncensored open models on self-hosted GPUs, private by default. 3 free previews. 18+.",
     "h1": "NSFW AI Image Generator",
-    "intro": "An NSFW AI image generator is only useful if it actually generates. Most tools marketed that way are a filtered model with a suggestive landing page: you write the prompt, wait, and get a policy refusal or a sanitised image that ignored half of what you asked for. DreamForgeX runs uncensored open-source models on GPUs we own, which is the only arrangement where \"no filter\" can be a technical fact rather than a marketing line.\n\nThat ownership is the whole difference. Tools built on rented API compute inherit their provider's acceptable-use policy, so the filter is imposed from above and no amount of prompt engineering removes it. Because we host the models ourselves, your prompt reaches them as written — no silent rewrites, no refusals, no account bans for generating permitted adult work. Four styles steer output toward photoreal, anime, fantasy or artistic. Everything is private by default, billing is Bitcoin, on-chain or Lightning, and 3 previews are free. All output is AI-generated, fictional, and 18+.",
+    "intro": "An NSFW AI image generator is only useful if it actually generates. Most tools marketed that way are a filtered model with a suggestive landing page: you write the prompt, wait, and get a policy refusal or a sanitised image that ignored half of what you asked for. DreamForgeX runs uncensored open-source models on GPUs we own, which is the only arrangement where \"no filter\" can be a technical fact rather than a marketing line.\n\nThat ownership is the whole difference. Tools built on rented API compute inherit their provider's acceptable-use policy, so the filter is imposed from above and no amount of prompt engineering removes it. Because we host the models ourselves, your prompt reaches them as written — no silent rewrites, no refusals, no account bans for generating permitted adult work. Four styles steer output toward photoreal, anime, fantasy or artistic. All output is AI-generated, fictional, and 18+. Use DreamForgeX credits to unlock a pass, or buy a credit pack with a card or Apple Pay. Credit packs start at $4.99.",
     "bullets": [
       "No content filter as a matter of infrastructure, not policy — we own the GPUs the models run on.",
       "Four styles (realistic, anime, fantasy, artistic) that genuinely change the output, not just the prompt text.",
       "Uncensored video too: generate a clip from text, or animate an uncensored image you already made.",
       "Private by default — barred from the public gallery, explore feed and share links by design.",
-      "3 free previews, then passes from $4.99 for 24 hours, paid anonymously in Bitcoin."
+      "Start with 3 free previews, then unlock a pass with DreamForgeX credits. Credit packs start at $4.99."
     ],
     "sampleConcepts": [
       "A photoreal figure study in soft window light, shallow depth of field",
@@ -707,8 +667,8 @@ export const UNCENSORED_LANDINGS: Record<string, UncensoredLanding> = {
         "a": "No. It runs on current open-source Flux models with a realism LoRA on the photoreal style, which is what most of the well-known platforms are built on underneath. What you lose is the filter, not the fidelity."
       },
       {
-        "q": "How do I pay, and can it stay private?",
-        "a": "Passes start at $4.99 for 24 hours; a week is $12 and 30 days $19 with Bitcoin ($19.99 for either by card). They are payable via Card / Apple Pay (Credit Packs) or anonymously in Bitcoin (on-chain and Lightning) through BTCPay, on-chain or by Lightning — so there is no card number and no real name attached to a billing statement. Before you pay anything you get 3 free previews."
+        "q": "How do I pay, and are my creations private?",
+        "a": "Use DreamForgeX credits to unlock a pass, or buy a credit pack with a card or Apple Pay. Credit packs start at $4.99. Creations are private by default and do not appear in the public gallery."
       },
       {
         "q": "Will anyone see what I make?",
@@ -731,7 +691,7 @@ export const UNCENSORED_LANDINGS: Record<string, UncensoredLanding> = {
       "No silent prompt rewriting — the wording you choose is the wording the model receives.",
       "Self-hosted open-source models, so no upstream acceptable-use policy can ban your account for permitted work.",
       "Private by default and never used as training data — your concept work stays yours.",
-      "3 free previews, then passes from $4.99 for 24 hours, paid anonymously in Bitcoin."
+      "Start with 3 free previews, then unlock a pass with DreamForgeX credits. Credit packs start at $4.99."
     ],
     "sampleConcepts": [
       "A body-horror creature design in wet clay and bone, studio lit",
@@ -750,8 +710,8 @@ export const UNCENSORED_LANDINGS: Record<string, UncensoredLanding> = {
         "a": "Satire and caricature of public figures in a non-sexual context is permitted — it is protected expression and filters routinely over-block it. The hard line is sexual content: we do not generate sexual or nude depictions of real, identifiable people under any circumstances."
       },
       {
-        "q": "How do I pay, and can it stay private?",
-        "a": "Passes start at $4.99 for 24 hours; a week is $12 and 30 days $19 with Bitcoin ($19.99 for either by card). They are payable via Card / Apple Pay (Credit Packs) or anonymously in Bitcoin (on-chain and Lightning) through BTCPay, on-chain or by Lightning — so there is no card number and no real name attached to a billing statement. Before you pay anything you get 3 free previews."
+        "q": "How do I pay, and are my creations private?",
+        "a": "Use DreamForgeX credits to unlock a pass, or buy a credit pack with a card or Apple Pay. Credit packs start at $4.99. Creations are private by default and do not appear in the public gallery."
       },
       {
         "q": "Will anyone see what I make?",
@@ -766,15 +726,15 @@ export const UNCENSORED_LANDINGS: Record<string, UncensoredLanding> = {
   "ai-character-generator-uncensored": {
     "slug": "ai-character-generator-uncensored",
     "title": "Uncensored AI Character Generator & Face Lock | DreamForgeX",
-    "metaDescription": "Create consistent uncensored AI characters with Face Lock and 4-view turnaround sheets. Private by default, 3 free previews, Card/Apple Pay or Bitcoin. 18+.",
+    "metaDescription": "Create consistent uncensored AI characters with Face Lock and 4-view turnaround sheets. Private by default, 3 free previews. Unlock with credits. 18+.",
     "h1": "Uncensored AI Character Generator — Face Lock & 4-View Sheets",
-    "intro": "Generating a single great uncensored image is easy; keeping the exact same character identity across ten different scenes, lighting setups, and outfits is where almost every generator falls apart. DreamForgeX includes a dedicated Uncensored AI Character Generator built around IP-Adapter Face Lock and one-click 4-View Character Turnaround Sheets, running on self-hosted open-source Flux GPUs with no content filter.\n\nStart from your own prompt, pick one of our 8 ready-made Studio Character Archetypes, or import a character you already created in the main workspace. Lock their facial identity with adjustable strength (50%–100%), generate a 4-angle turnaround sheet (front, three-quarter, side profile, and full-body) with a downloadable 2×2 PNG contact sheet, and save named characters to your private roster. Try 3 free previews first; passes start at $4.99 for 24 hours via Card / Apple Pay credit packs or Bitcoin (on-chain and Lightning). All output is 100% AI-generated, depicts fictional characters only, and is for adults 18+.",
+    "intro": "Generating a single great uncensored image is easy; keeping the exact same character identity across ten different scenes, lighting setups, and outfits is where almost every generator falls apart. DreamForgeX includes a dedicated Uncensored AI Character Generator built around IP-Adapter Face Lock and one-click 4-View Character Turnaround Sheets, running on self-hosted open-source Flux GPUs with no content filter.\n\nStart from your own prompt, pick one of our 8 ready-made Studio Character Archetypes, or import a character you already created in the main workspace. Lock their facial identity with adjustable strength (50%–100%), generate a 4-angle turnaround sheet (front, three-quarter, side profile, and full-body) with a downloadable 2×2 PNG contact sheet, and save named characters to your private roster. All output is 100% AI-generated, depicts fictional characters only, and is for adults 18+. Use DreamForgeX credits to unlock a pass, or buy a credit pack with a card or Apple Pay. Credit packs start at $4.99.",
     "bullets": [
       "IP-Adapter Face Lock keeps the exact same fictional character across new poses, rooms, lighting, and camera angles.",
       "1-Click 4-View Character Sheet renders front, 3/4, profile, and full-body angles in parallel + exports a stitched 2×2 PNG.",
       "Save up to 12 named characters in your private studio roster or launch instantly from 8 Studio Character Archetypes.",
       "Private by default: never posted to the public gallery, explore feed, or share links.",
-      "3 free previews before you pay. Passes start at $4.99 (24h), $12 (7 days), or $19 (30 days) via Card / Apple Pay credits or Bitcoin."
+      "Start with 3 free previews, then unlock a pass with DreamForgeX credits. Credit packs start at $4.99."
     ],
     "sampleConcepts": [
       "Same character identity across a neon cyberpunk alley, a candlelit penthouse, and a rain-soaked rooftop",
@@ -793,8 +753,8 @@ export const UNCENSORED_LANDINGS: Record<string, UncensoredLanding> = {
         "a": "No. To prevent non-consensual imagery, Face Lock only accepts AI-generated characters created inside DreamForgeX (either in the Uncensored Studio or imported from your own DreamForgeX Workspace). Every character is 100% fictional and 18+."
       },
       {
-        "q": "How do I pay — can I use a card or stay anonymous with crypto?",
-        "a": "Both. You can unlock a pass starting at $4.99 for 24 hours ($12 for 7 days or $19 for 30 days with Bitcoin; $19.99 for either by card) using standard DreamForgeX credit packs bought with Visa, Mastercard, Apple Pay, or Google Pay via Stripe, or pay anonymously with Bitcoin through BTCPay (on-chain or Lightning). You also get 3 free previews before paying anything."
+        "q": "How do I pay, and are my creations private?",
+        "a": "Use DreamForgeX credits to unlock a pass, or buy a credit pack with a card or Apple Pay. Credit packs start at $4.99. Creations are private by default and do not appear in the public gallery."
       },
       {
         "q": "What is the 4-View Character Sheet tool?",
@@ -807,13 +767,13 @@ export const UNCENSORED_LANDINGS: Record<string, UncensoredLanding> = {
     "title": "Uncensored AI Outfit Changer — Wardrobe Swap | DreamForgeX",
     "metaDescription": "Swap outfits on any AI character with our uncensored AI outfit changer. 10 one-click wardrobe presets, custom fabric prompts, before/after slider. 18+.",
     "h1": "Uncensored AI Outfit Changer — Virtual Wardrobe Studio",
-    "intro": "Once you have a character and pose you love, regenerating from scratch just to change their wardrobe usually ruins the face, lighting, or composition. The DreamForgeX Uncensored AI Outfit Changer uses img2img conditioning and IP-Adapter identity preservation on our self-hosted GPUs to swap clothing, fabrics, and styling while keeping the character's face, pose, and scene intact.\n\nChoose from 10 one-click wardrobe presets — including Evening Gown, Silk Robe, Lace Bodysuit,Latex Catsuit, Cyberpunk Armor, Leather Corset, Bikini / Swim, Tailored Suit, Sheer Drape, and Fine-Art Figure Study — or describe any custom outfit and material in your own words. Compare the original and new look with a built-in interactive Before / After split curtain slider. Start with 3 free previews; passes begin at $4.99 for 24 hours ($12 for 7 days or $19 for 30 days with Bitcoin; $19.99 for either by card) via Card / Apple Pay credit packs or Bitcoin (on-chain and Lightning). All output is 100% AI-generated, fictional, and for adults 18+.",
+    "intro": "Once you have a character and pose you love, regenerating from scratch just to change their wardrobe usually ruins the face, lighting, or composition. The DreamForgeX Uncensored AI Outfit Changer uses img2img conditioning and IP-Adapter identity preservation on our self-hosted GPUs to swap clothing, fabrics, and styling while keeping the character's face, pose, and scene intact.\n\nChoose from 10 one-click wardrobe presets — including Evening Gown, Silk Robe, Lace Bodysuit,Latex Catsuit, Cyberpunk Armor, Leather Corset, Bikini / Swim, Tailored Suit, Sheer Drape, and Fine-Art Figure Study — or describe any custom outfit and material in your own words. Compare the original and new look with a built-in interactive Before / After split curtain slider. All output is 100% AI-generated, fictional, and for adults 18+. Use DreamForgeX credits to unlock a pass, or buy a credit pack with a card or Apple Pay. Credit packs start at $4.99.",
     "bullets": [
       "10 one-click wardrobe presets plus custom outfit and fabric description prompts with zero content filter.",
       "Preserves your character's facial identity, pose, and lighting while transforming attire.",
       "Interactive Before / After split-curtain comparison slider and side-by-side view built into the studio.",
       "Strictly for AI-generated fictional characters (18+) created in your studio — no real-person photo uploads.",
-      "3 free previews, then passes from $4.99 (24h), $12 (7d), or $19 (30d) via Card / Apple Pay credits or Bitcoin."
+      "Start with 3 free previews, then unlock a pass with DreamForgeX credits. Credit packs start at $4.99."
     ],
     "sampleConcepts": [
       "Swapping a studio portrait into a floor-length crimson silk evening gown with dramatic rim lighting",
@@ -832,8 +792,8 @@ export const UNCENSORED_LANDINGS: Record<string, UncensoredLanding> = {
         "a": "No. The Outfit Swap studio only operates on AI-generated images from your own DreamForgeX studio or workspace. Every image is 100% AI-generated, depicts fictional characters only, and is restricted to adults 18 and over."
       },
       {
-        "q": "How do I pay for an Uncensored Pass?",
-        "a": "Passes start at $4.99 for 24 hours, $12 for 7 days, or $19 for 30 days. You can unlock instantly using DreamForgeX credit packs purchased with Card, Apple Pay, or Google Pay, or pay with Bitcoin via BTCPay (on-chain and Lightning)."
+        "q": "How do I pay for a pass?",
+        "a": "Use DreamForgeX credits to unlock a pass, or buy a credit pack with a card or Apple Pay. Credit packs start at $4.99."
       }
     ]
   },
@@ -842,13 +802,13 @@ export const UNCENSORED_LANDINGS: Record<string, UncensoredLanding> = {
     "title": "Uncensored AI Inpainting & Brush Mask Tool | DreamForgeX",
     "metaDescription": "Paint over any region of your AI image and regenerate just that area with no content filter. 8 one-click inpaint presets, feathered alpha blending. 18+.",
     "h1": "Uncensored AI Inpainting — Brush Mask & Regional Edit Studio",
-    "intro": "When 90% of an image is perfect — the lighting, the atmosphere, the composition — you shouldn't have to throw it away to fix a hand, change an expression, add tattoos, or alter a garment detail. The DreamForgeX Uncensored AI Inpainting Studio gives you an interactive brush canvas directly in the browser, backed by unfiltered open-source models on our own GPUs.\n\nPaint a mask over the exact region you want to change, adjust brush size, or pick from 8 one-click regional edit presets (Fix Hands & Anatomy, Fix Face & Eyes, Change Expression, Add Jewelry, Add Tattoos, Swap Top / Bodice, Dramatic Rim Light, or Remove Object). Our server-side Sharp pipeline feathers the alpha mask automatically so the newly generated region blends seamlessly into the original pixels, and you can inspect every edit with the interactive Before / After split slider. Try 3 free previews; passes start at $4.99 for 24 hours via Card / Apple Pay credit packs or Bitcoin (on-chain and Lightning). All output is AI-generated, fictional, and 18+.",
+    "intro": "When 90% of an image is perfect — the lighting, the atmosphere, the composition — you shouldn't have to throw it away to fix a hand, change an expression, add tattoos, or alter a garment detail. The DreamForgeX Uncensored AI Inpainting Studio gives you an interactive brush canvas directly in the browser, backed by unfiltered open-source models on our own GPUs.\n\nPaint a mask over the exact region you want to change, adjust brush size, or pick from 8 one-click regional edit presets (Fix Hands & Anatomy, Fix Face & Eyes, Change Expression, Add Jewelry, Add Tattoos, Swap Top / Bodice, Dramatic Rim Light, or Remove Object). Our server-side Sharp pipeline feathers the alpha mask automatically so the newly generated region blends seamlessly into the original pixels, and you can inspect every edit with the interactive Before / After split slider. All output is AI-generated, fictional, and 18+. Use DreamForgeX credits to unlock a pass, or buy a credit pack with a card or Apple Pay. Credit packs start at $4.99.",
     "bullets": [
       "Interactive browser brush canvas with adjustable brush size, undo, and feathered alpha-channel compositing.",
       "8 one-click regional inpaint presets for anatomy fixes, expression changes, jewelry, tattoos, and wardrobe edits.",
       "Interactive Before / After split curtain slider to compare your original image against the inpainted result.",
       "Runs on self-hosted unfiltered GPUs — your regional prompt is never blocked or rewritten by a third-party API.",
-      "3 free previews first; passes from $4.99 (24h), $12 (7d), or $19 (30d) via Card / Apple Pay credits or Bitcoin."
+      "Start with 3 free previews, then unlock a pass with DreamForgeX credits. Credit packs start at $4.99."
     ],
     "sampleConcepts": [
       "Brushing over a character's hands to cleanly reconstruct natural fingers and anatomy",
@@ -868,22 +828,22 @@ export const UNCENSORED_LANDINGS: Record<string, UncensoredLanding> = {
       },
       {
         "q": "What are the payment options and compliance rules?",
-        "a": "You get 3 free previews on sign-up. Passes start at $4.99 for 24 hours ($12 for 7 days or $19 for 30 days with Bitcoin; $19.99 for either by card) via Card / Apple Pay credit packs or Bitcoin (on-chain and Lightning via BTCPay). All imagery is 100% AI-generated, fictional, and strictly 18+."
+        "a": "You get 3 free previews on sign-up. All imagery is 100% AI-generated, fictional, and strictly 18+. Use DreamForgeX credits to unlock a pass, or buy a credit pack with a card or Apple Pay. Credit packs start at $4.99."
       }
     ]
   },
   "promptchan-alternative": {
     "slug": "promptchan-alternative",
     "title": "Promptchan AI Alternative — Uncensored Flux | DreamForgeX",
-    "metaDescription": "Higher-resolution Promptchan AI alternative: uncensored Flux + Wan 2.2 Video, Face Lock, 4-View Sheets, 3 free previews & Card or Bitcoin checkout. 18+.",
+    "metaDescription": "Higher-resolution Promptchan AI alternative: uncensored Flux + Wan 2.2 Video, Face Lock, 4-View Sheets, 3 free previews and credit unlocks. 18+.",
     "h1": "Promptchan AI Alternative — Higher Fidelity, Zero Clutter",
-    "intro": "If you have used Promptchan AI, Candy AI, or SoulGen, you already know the frustrations: cluttered token walls, aggressive upsell pop-ups, dated SD 1.5 textures, and public community feeds mixed right into your workspace. DreamForgeX is built as a true pro-grade Uncensored Studio for creators who want cinema-quality open-source Flux imagery and Wan 2.2 video in a fast, private, ad-free environment.\n\nInstead of juggling separate mini-apps, DreamForgeX gives you a unified 7-tab studio: Create (with 8 Studio Character Archetypes and 8 Scene Recipes), Refine & Relight, Brush Inpaint, 4-View Character Turnaround Sheets, Virtual Outfit Swap, Uncensored Wan 2.2 Video Animation (with 6 camera moves), and a Private Vault with bulk actions and side-by-side comparison. Every generation is private by default. Try 3 free previews with no card required; passes start at $4.99 for 24 hours ($12 for 7 days or $19 for 30 days with Bitcoin; $19.99 for either by card) via Card / Apple Pay credit packs or anonymous Bitcoin (on-chain and Lightning). All output is 100% AI-generated, fictional, and for adults 18+.",
+    "intro": "If you have used Promptchan AI, Candy AI, or SoulGen, you already know the frustrations: cluttered token walls, aggressive upsell pop-ups, dated SD 1.5 textures, and public community feeds mixed right into your workspace. DreamForgeX is built as a true pro-grade Uncensored Studio for creators who want cinema-quality open-source Flux imagery and Wan 2.2 video in a fast, private, ad-free environment.\n\nInstead of juggling separate mini-apps, DreamForgeX gives you a unified 7-tab studio: Create (with 8 Studio Character Archetypes and 8 Scene Recipes), Refine & Relight, Brush Inpaint, 4-View Character Turnaround Sheets, Virtual Outfit Swap, Uncensored Wan 2.2 Video Animation (with 6 camera moves), and a Private Vault with bulk actions and side-by-side comparison. Every generation is private by default. All output is 100% AI-generated, fictional, and for adults 18+. Use DreamForgeX credits to unlock a pass, or buy a credit pack with a card or Apple Pay. Credit packs start at $4.99.",
     "bullets": [
       "Runs on modern uncensored Flux + realism LoRAs and Wan 2.2 video on dedicated GPUs — no dated SD 1.5 blur.",
       "Complete 7-tab pro studio: Create, Refine & Relight, Brush Inpaint, 4-View Sheet, Outfit Swap, Video, and Vault.",
       "Built-in IP-Adapter Face Lock, 8 Studio Character Archetypes, and 1-click Workspace Character Import.",
       "100% private by default — no noisy public feed, no pop-up gamification, and zero watermarks on paid passes.",
-      "3 free previews, then straightforward passes from $4.99 (24h), $12 (7d), or $19 (30d) via Card / Apple Pay or Bitcoin."
+      "Start with 3 free previews, then unlock a pass with DreamForgeX credits. Credit packs start at $4.99."
     ],
     "sampleConcepts": [
       "An 85mm f/1.4 photorealistic editorial portrait with natural skin micro-texture and golden-hour rim light",
@@ -898,8 +858,8 @@ export const UNCENSORED_LANDINGS: Record<string, UncensoredLanding> = {
         "a": "DreamForgeX runs uncensored Flux weights with dedicated style LoRAs (Realistic, Anime, Fantasy, Artistic) and Wan 2.2 for image-to-video and text-to-video, plus pro tools like 4-View Turnaround Sheets, Brush Inpainting, and interactive Before/After split sliders."
       },
       {
-        "q": "Can I pay with Visa, Mastercard, or Apple Pay as well as Bitcoin?",
-        "a": "Yes. You can purchase standard DreamForgeX credit packs with Visa, Mastercard, Apple Pay, or Google Pay via Stripe and unlock your Uncensored Pass in 1 click (starting at $4.99 for 24 hours; $12 for 7 days or $19 for 30 days with Bitcoin, $19.99 for either by card), or pay directly in Bitcoin via BTCPay (on-chain or Lightning)."
+        "q": "How do I pay for a pass?",
+        "a": "Yes. Use DreamForgeX credits to unlock a pass, or buy a credit pack with a card or Apple Pay. Credit packs start at $4.99."
       },
       {
         "q": "Are my generations ever shown in a public feed?",
@@ -919,7 +879,6 @@ export const UNCENSORED_SILO_LINKS: { slug: string; label: string }[] = [
   { slug: "no-filter", label: "AI image generator — no filter" },
   { slug: "unfiltered", label: "Unfiltered AI image generator" },
   { slug: "no-restrictions", label: "No restrictions" },
-  { slug: "private-crypto", label: "Private — pay via Card / Apple Pay (Credit Packs) or anonymously with Bitcoin (on-chain and Lightning)" },
   { slug: "flux-uncensored", label: "Flux uncensored online" },
   { slug: "realistic", label: "Realistic" },
   { slug: "anime", label: "Anime" },

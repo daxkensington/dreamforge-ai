@@ -91,7 +91,7 @@ export function buildPassExpiringEmail(params: { until: Date }): {
   const lines = [
     `Your Uncensored Pro Studio Pass expires at ${untilText}.`,
     ``,
-    `Extend your pass in 1 click (Card / Apple Pay via Credit Packs or Bitcoin) to keep uninterrupted access to your private characters, Face Lock, Outfit Swap, and Wan 2.2 Video:`,
+    `Extend your pass in 1 click with DreamForgeX credits to keep uninterrupted access to your private characters, Face Lock, Outfit Swap, and Wan 2.2 Video:`,
     `${extendUrl}`,
     ``,
     `Your private vault images are safely preserved even if your pass pauses.`,
@@ -102,7 +102,7 @@ export function buildPassExpiringEmail(params: { until: Date }): {
   const html = `<!doctype html><html><body style="font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#111;line-height:1.5;max-width:560px;margin:0 auto;padding:24px">
 <p style="font-size:16px">Your <strong>Uncensored Pro Studio Pass</strong> expires at <strong>${escapeHtml(untilText)}</strong>.</p>
 <p><a href="${extendUrl}" style="display:inline-block;background:#e11d48;color:#fff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:600">Extend Pass in 1 Click</a></p>
-<p style="color:#444">Extend anytime with Card / Apple Pay (via Credit Packs) or Bitcoin to keep uninterrupted access to Character Face Lock, Outfit Swap, Brush Inpaint, and Uncensored Video.<br>Your private vault creations remain safely stored in your account.</p>
+<p style="color:#444">Extend anytime with DreamForgeX credits to keep uninterrupted access to Character Face Lock, Outfit Swap, Brush Inpaint, and Uncensored Video.<br>Your private vault creations remain safely stored in your account.</p>
 <p style="color:#888;font-size:13px">Questions: reply to this email.<br><a href="${extendUrl}" style="color:#888">${extendUrl}</a></p>
 </body></html>`;
   return { subject, text, html };

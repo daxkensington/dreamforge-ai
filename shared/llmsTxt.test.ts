@@ -14,7 +14,6 @@ import { FREE_UNCENSORED_PREVIEWS, UNCENSORED_PLANS } from "./uncensoredPlans";
 const read = (name: string) => readFileSync(path.resolve(__dirname, "..", "public", name), "utf8");
 const files = { "llms.txt": read("llms.txt"), "llms-full.txt": read("llms-full.txt") };
 const usd = (cents: number) => (cents / 100).toFixed(2).replace(/\.00$/, "");
-const money = (n: number) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
 
 describe.each(Object.entries(files))("%s matches the billing tables", (_name, text) => {
   it("states the real number of free uncensored previews", () => {
@@ -22,17 +21,13 @@ describe.each(Object.entries(files))("%s matches the billing tables", (_name, te
     for (const n of [1, 2, 4, 5]) expect(text).not.toMatch(new RegExp(`\\b${n} free (uncensored |watermarked )?previews`, "i"));
   });
 
-  it("quotes each Uncensored Pass at its Bitcoin price, credit price and bonus", () => {
+  it("shows the credit unlock costs and packs without advertising crypto", () => {
     for (const plan of UNCENSORED_PLANS) {
-      // "$12" and "$12.00" are both fine; "$12.50" is not.
-      expect(text).toMatch(new RegExp("`\\" + money(plan.priceUsd) + (Number.isInteger(plan.priceUsd) ? "(?:\\.00)?" : "") + "`"));
-      expect(text).toContain(`\`${plan.creditPrice.toLocaleString("en-US")} Credits\``);
-      expect(text).toContain(`\`+${plan.bonusCredits}\``);
+      expect(text).toContain(plan.label);
+      expect(text).toContain(`${plan.creditPrice.toLocaleString("en-US")} Credits`);
+      expect(text).toContain("$" + plan.creditPackPriceUsd.toFixed(2));
     }
-    // Every "+N" bonus mentioned must be a real one.
-    const bonuses = [...text.matchAll(/`\+([\d,]+)`/g)].map(m => Number(m[1].replace(/,/g, "")));
-    const real = new Set(UNCENSORED_PLANS.map(p => p.bonusCredits));
-    for (const b of bonuses) expect(real.has(b), `+${b} is not a pass bonus`).toBe(true);
+    expect(text).not.toMatch(/\b(?:bitcoin|btcpay|btc|crypto\w*|lightning (?:network|invoice|payment)|mempool)\b/i);
   });
 
   it("quotes only credit packs that exist, at their real prices", () => {

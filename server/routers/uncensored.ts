@@ -2,7 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { claimGenerationBatch, beginGenerationBatch, completeGenerationBatch } from "../_core/generationBatchBilling";
 import { failLegacyJobAndRefund, hasWalletRefundReceipt } from "../_core/walletAccounting";
 /**
- * Uncensored tier router — crypto-paid (BTCPay) entitlement.
+ * Uncensored studio entitlement, credit unlock and generation.
  *
  * Revenue rationale: real user prompts are overwhelmingly adult-content and
  * the SFW chain rejects them. This tier monetizes that demand WITHOUT
@@ -15,7 +15,7 @@ import { protectedProcedure, router } from "../_core/trpc";
 import { getDb, createGeneration, updateGeneration, getGenerationById, findGenerationsByRequestId } from "../db";
 import { users, cryptoInvoices, generations, characters } from "../../drizzle/schema";
 import { and, desc, eq, sql } from "drizzle-orm";
-import { createUncensoredInvoice, isBtcpayConfigured, UNCENSORED_PLAN, UNCENSORED_PLANS, getUncensoredPlanById } from "../_core/btcpay";
+import { UNCENSORED_PLAN, UNCENSORED_PLANS, getUncensoredPlanById } from "../../shared/uncensoredPlans";
 import { generateImage, refineUnfiltered } from "../_core/imageGeneration";
 import { storagePut, generateStorageKey } from "../storage";
 import { applyUncensoredStyle, UNCENSORED_STYLES } from "../../shared/uncensoredStyles";
@@ -494,7 +494,7 @@ export const uncensoredRouter = router({
       ...ent,
       plan: UNCENSORED_PLAN,
       plans: UNCENSORED_PLANS,
-      available: isBtcpayConfigured(),
+      available: false,
       creditBalance,
       freeUsed,
       freeLimit: FREE_UNCENSORED_LIMIT,
@@ -1931,38 +1931,14 @@ export const uncensoredRouter = router({
       return { ok: true };
     }),
 
-  /** Create a BTCPay invoice for the Uncensored Pass; returns checkout URL. */
+  /** Reject new invoices from older clients while the payment provider is rebuilt. */
   createCheckout: protectedProcedure
     .input(z.object({ planId: z.string().optional() }).optional())
-    .mutation(async ({ ctx, input }) => {
-      if (!isBtcpayConfigured()) {
-        throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Crypto payments are temporarily unavailable." });
-      }
-      const ent = await getUncensoredEntitlement(ctx.user.id);
-      if (!ent.ageConfirmed) {
-        throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Age confirmation required first." });
-      }
-
-      const plan = getUncensoredPlanById(input?.planId);
-      const { invoiceId, checkoutLink } = await createUncensoredInvoice({
-        userId: ctx.user.id,
-        email: ctx.user.email ?? null,
-        redirectUrl: "https://dreamforgex.ai/uncensored?paid=1",
-        planId: plan.id,
+    .mutation(() => {
+      throw new TRPCError({
+        code: "PRECONDITION_FAILED",
+        message: "This checkout is unavailable. Reload the page to unlock with credits.",
       });
-
-      const db = await requireDb();
-      await db.insert(cryptoInvoices).values({
-        userId: ctx.user.id,
-        invoiceId,
-        plan: plan.id,
-        amountUsdCents: Math.round(plan.priceUsd * 100),
-        status: "new",
-      });
-
-      // invoiceId lets the client listen for BTCPay's postMessage status
-      // events from the embedded checkout iframe (faster than polling).
-      return { checkoutLink, invoiceId };
     }),
 
   /**

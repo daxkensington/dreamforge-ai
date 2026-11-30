@@ -6,14 +6,11 @@ import {
   Flame,
   Lock,
   Shield,
-  Bitcoin,
+  CreditCard,
   Loader2,
   ArrowRight,
   Wallet,
-  QrCode,
   Zap,
-  ExternalLink,
-  X,
   Film,
   Sparkles,
   Shirt,
@@ -130,18 +127,6 @@ const STUDIO_SHOWCASE_TOOLS: {
   },
 ];
 
-/**
- * /uncensored — the crypto-paid Uncensored Pass landing + checkout.
- *
- * Why this exists: real user demand on DreamForgeX skews heavily adult, and
- * the standard (SFW) generation chain rejects it. This tier monetizes that
- * demand on crypto rails ONLY — Stripe's AUP bans adult content, so the SFW
- * plans keep Stripe and this never touches it.
- *
- * Flow: 18+ attestation → "Pay with crypto" → BTCPay invoice embedded INLINE
- * (iframe — no new tab, no popup blocker, QR right on the page) → webhook
- * settles → entitlement live → toggle unlocks in Workspace.
- */
 // Shared ladder (shared/uncensoredPlans.ts) — same IDs/prices the server bills.
 const FALLBACK_PLANS = UNCENSORED_PLANS;
 
@@ -193,23 +178,6 @@ export default function Uncensored() {
     onError: (e) => toast.error(e.message),
   });
 
-  // Inline embedded BTCPay invoice (iframe). Replaces the old new-tab
-  // window.open flow — popup blockers ate it and mobile users lost the page.
-  const [inlineInvoice, setInlineInvoice] = useState<{ checkoutLink: string; invoiceId: string } | null>(null);
-  // True when the browser refused to render the invoice iframe (our own CSP,
-  // an extension, a strict browser). The buyer must never be left looking at
-  // an empty box: swap the frame for a plain "open the invoice" button.
-  const [invoiceFrameBlocked, setInvoiceFrameBlocked] = useState(false);
-
-  const checkout = trpc.uncensored.createCheckout.useMutation({
-    onSuccess: (data) => {
-      track("checkout_started", { kind: "uncensored", plan: selectedPlanId });
-      setInlineInvoice({ checkoutLink: data.checkoutLink, invoiceId: data.invoiceId });
-      toast.success("Invoice ready — pay below. This page unlocks as soon as the payment is seen.");
-    },
-    onError: (e) => toast.error(e.message),
-  });
-
   const unlockWithCredits = trpc.uncensored.unlockWithCredits.useMutation({
     onSuccess: () => {
       track("checkout_started", { kind: "uncensored_credits", plan: selectedPlanId });
@@ -231,41 +199,6 @@ export default function Uncensored() {
     },
     onError: (e) => toast.error(e.message),
   });
-
-  // Listen from mount, not from when an invoice exists: the browser reports
-  // the refusal as soon as the iframe is inserted, which can be before an
-  // effect keyed on the invoice has run. This page has no other iframe.
-  useEffect(() => {
-    const onViolation = (ev: SecurityPolicyViolationEvent) => {
-      if (ev.effectiveDirective !== "frame-src") return;
-      setInvoiceFrameBlocked(true);
-      track("checkout_frame_blocked", { kind: "uncensored" });
-    };
-    document.addEventListener("securitypolicyviolation", onViolation);
-    return () => document.removeEventListener("securitypolicyviolation", onViolation);
-  }, []);
-
-  // BTCPay's embedded checkout posts status messages to the parent window
-  // (same protocol its official modal uses). Use them to refetch entitlement
-  // immediately on payment instead of waiting for the next 8s poll tick.
-  useEffect(() => {
-    if (!inlineInvoice) return;
-    let origin = "";
-    try {
-      origin = new URL(inlineInvoice.checkoutLink).origin;
-    } catch {
-      return;
-    }
-    const onMessage = (ev: MessageEvent) => {
-      if (ev.origin !== origin) return;
-      const status = typeof ev.data === "string" ? ev.data : ev.data?.status;
-      if (status === "complete" || status === "paid" || status === "confirmed" || status === "processing") {
-        refetch();
-      }
-    };
-    window.addEventListener("message", onMessage);
-    return () => window.removeEventListener("message", onMessage);
-  }, [inlineInvoice, refetch]);
 
   const [freePrompt, setFreePrompt] = useState("");
   const [freeStyle, setFreeStyle] = useState("realistic");
@@ -348,8 +281,8 @@ export default function Uncensored() {
   const hasPreviewed = active || !!freeResultUrl || previewHistory.length > 0 || freeRemaining < freeLimit;
   const [showOfferEarly, setShowOfferEarly] = useState(false);
   const offerPrimary =
-    hasPreviewed || showOfferEarly || returnIntent === "buy" || !!autoUnlockPlanId || !!inlineInvoice || !!studioIntent;
-  const entryPlan = plans.reduce((cheapest, p) => (p.priceUsd < cheapest.priceUsd ? p : cheapest), plans[0]);
+    hasPreviewed || showOfferEarly || returnIntent === "buy" || !!autoUnlockPlanId || !!studioIntent;
+  const entryPlan = plans.reduce((cheapest, p) => (p.creditPackPriceUsd < cheapest.creditPackPriceUsd ? p : cheapest), plans[0]);
   const postPreviewOfferTracked = useRef(false);
   useEffect(() => {
     if (!displayPreviewUrl || active || postPreviewOfferTracked.current) return;
@@ -499,24 +432,6 @@ export default function Uncensored() {
     freeGen.mutate({ prompt: p, style: chosenStyle, aspect: chosenAspect, requestId: newRequestId() });
   };
 
-  const handleStart = async () => {
-    if (!isAuthed) {
-      const extra: Record<string, string> = { plan: selectedPlanId };
-      if (studioIntent?.tab) extra.tab = studioIntent.tab;
-      if (studioIntent?.focusId) extra.focus = String(studioIntent.focusId);
-      window.location.href = loginUrlKeepingIntent(extra);
-      return;
-    }
-    if (!ageConfirmed) {
-      if (!ageChecked) {
-        toast.error("Please confirm you are 18 or older.");
-        return;
-      }
-      await confirmAge.mutateAsync({ confirmed: true });
-    }
-    checkout.mutate({ planId: selectedPlanId });
-  };
-
   const creditBalance = status?.creditBalance ?? 0;
   const requiredCredits = selectedPlan?.creditPrice ?? 2000;
   const hasEnoughCredits = creditBalance >= requiredCredits;
@@ -552,9 +467,8 @@ export default function Uncensored() {
     unlockWithCredits.mutate({ planId: selectedPlanId });
   };
 
-  /** The Card / Apple Pay and Bitcoin buttons — one source, two placements. */
-  const renderUnlockButtons = (compact = false) => (
-    <div className={`${compact ? "mt-3" : "mt-5"} grid gap-3 sm:grid-cols-2`}>
+  const renderUnlockButton = (compact = false) => (
+    <div className={compact ? "mt-3" : "mt-5"}>
       <Button
         onClick={handleUnlockWithCredits}
         disabled={unlockWithCredits.isPending || purchaseCredits.isPending || confirmAge.isPending || meLoading}
@@ -571,22 +485,6 @@ export default function Uncensored() {
           <><Sparkles className="mr-2 h-4 w-4" /> Unlock with {requiredCredits} Credits (You have {creditBalance})</>
         ) : (
           <><Sparkles className="mr-2 h-4 w-4" /> Unlock w/ Card / Apple Pay · ${selectedPlan?.creditPackPriceUsd ?? 19.99}</>
-        )}
-      </Button>
-
-      <Button
-        onClick={handleStart}
-        disabled={checkout.isPending || confirmAge.isPending || meLoading || status?.available === false}
-        variant="outline"
-        size={compact ? "default" : "lg"}
-        className="w-full border-rose-500/40 bg-rose-500/10 text-sm font-semibold text-rose-100 hover:bg-rose-500/20"
-      >
-        {checkout.isPending || confirmAge.isPending ? (
-          <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Creating invoice…</>
-        ) : !isAuthed ? (
-          <><Bitcoin className="mr-2 h-4 w-4" /> Sign in for Bitcoin</>
-        ) : (
-          <><Bitcoin className="mr-2 h-4 w-4" /> Pay ${selectedPlan?.priceUsd ?? 19} BTC (+{selectedPlan?.bonusCredits ?? 500} cr)</>
         )}
       </Button>
     </div>
@@ -624,7 +522,7 @@ export default function Uncensored() {
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-200 backdrop-blur-md">
                 <Zap className="h-3.5 w-3.5 text-emerald-400" />
-                Card / Apple Pay + Bitcoin
+                Card / Apple Pay via Credits
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-white/90 backdrop-blur-md">
                 <Shield className="h-3.5 w-3.5 text-cyan-300" />
@@ -643,7 +541,7 @@ export default function Uncensored() {
             <p className="mx-auto mt-4 max-w-2xl text-base text-white/80 sm:text-lg">
               No content filter. 7 unfiltered open-source tools — Image Studio, 5–10s Video,
               Character Sheet, Outfit Swap, Brush Inpaint, Refine &amp; 4K Upscale — private by
-              default. Unlock instantly with Card / Apple Pay (via Credits) or Bitcoin.
+              default. Unlock with credits purchased by card or Apple Pay.
             </p>
           </div>
         </motion.div>
@@ -926,11 +824,11 @@ export default function Uncensored() {
                                     : "border-rose-500/40 text-rose-200 hover:bg-rose-500/15"
                                 }`}
                               >
-                                {p.label} · from ${Math.min(p.priceUsd, p.creditPackPriceUsd)}
+                                {p.label} · from ${p.creditPackPriceUsd.toFixed(2)}
                               </button>
                             ))}
                           </div>
-                          {renderUnlockButtons(true)}
+                          {renderUnlockButton(true)}
                           <p className="mt-2 text-center text-[11px] text-muted-foreground">
                             One-time pass, no auto-renew. Card / Apple Pay bills a DreamForgeX credit pack and unlocks the pass when you return.
                           </p>
@@ -1162,7 +1060,7 @@ export default function Uncensored() {
               {[
                 { icon: Flame, title: "Zero content filter", body: "Unfiltered open-source Flux, Wan 2.1 video & PuLID models — prompts standard tools reject just work." },
                 { icon: Shield, title: "Private by default", body: "Uncensored creations never enter the public gallery, feeds, or share links." },
-                { icon: Bitcoin, title: "Card, Credits or Bitcoin", body: "Unlock instantly with Card / Apple Pay (via Credits) from $4.99, or pay anonymously with Bitcoin." },
+                { icon: CreditCard, title: "Unlock with Credits", body: "Use your existing credits or buy a pack with a card or Apple Pay from $4.99." },
               ].map((f) => (
                 <div key={f.title} className="rounded-xl border border-border/60 bg-card/40 p-5">
                   <f.icon className="h-6 w-6 text-rose-500" />
@@ -1172,9 +1070,7 @@ export default function Uncensored() {
               ))}
             </div>
 
-            {/* Pricing ladder + CTA — swaps to the inline embedded invoice
-                once checkout starts (BTCPay checkout is iframe-embeddable;
-                same mechanism as its official modal). */}
+            {/* Pricing ladder and credit unlock */}
             <div
               ref={checkoutCardRef}
               className="mt-10 rounded-2xl border border-rose-500/30 bg-gradient-to-b from-rose-500/10 to-transparent p-6 sm:p-8"
@@ -1194,61 +1090,6 @@ export default function Uncensored() {
                   </button>
                 </div>
               )}
-              {inlineInvoice ? (
-                <div>
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-lg font-semibold">Complete your payment</h2>
-                    <button
-                      type="button"
-                      onClick={() => setInlineInvoice(null)}
-                      className="flex items-center gap-1 rounded-lg border border-border/60 px-2.5 py-1.5 text-xs text-muted-foreground transition-colors hover:border-rose-500/40 hover:text-foreground"
-                      aria-label="Close invoice and go back to plans"
-                    >
-                      <X className="h-3.5 w-3.5" /> Back to plans
-                    </button>
-                  </div>
-                  {invoiceFrameBlocked ? (
-                    <div className="mt-4 rounded-xl border border-amber-500/40 bg-amber-500/10 p-6 text-center">
-                      <p className="text-sm">
-                        Your browser wouldn't show the invoice here. It is ready — open it in a new tab to pay.
-                      </p>
-                      <a
-                        href={inlineInvoice.checkoutLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-4 inline-flex items-center gap-2 rounded-lg bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-rose-500"
-                      >
-                        Open your invoice
-                        <ExternalLink className="h-4 w-4" />
-                      </a>
-                    </div>
-                  ) : (
-                    <iframe
-                      src={inlineInvoice.checkoutLink}
-                      title="BTCPay crypto invoice"
-                      allow="clipboard-write"
-                      className="mt-4 h-[660px] w-full rounded-xl border border-border/60 bg-white"
-                    />
-                  )}
-                  <p className="mt-3 text-center text-xs text-muted-foreground">
-                    Scan the QR or copy the Bitcoin address. The pass unlocks as soon as
-                    the payment is seen — usually seconds after you send. Invoice stays
-                    open 3 hours.
-                  </p>
-                  <p className="mt-2 text-center text-xs">
-                    <a
-                      href={inlineInvoice.checkoutLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-muted-foreground underline-offset-2 hover:text-rose-300 hover:underline"
-                    >
-                      Trouble seeing the invoice? Open it in a new tab
-                      <ExternalLink className="h-3 w-3" />
-                    </a>
-                  </p>
-                </div>
-              ) : (
-                <>
               <div className="grid gap-3 sm:grid-cols-3">
                 {plans.map((p) => {
                   const isSelected = p.id === selectedPlanId;
@@ -1272,10 +1113,10 @@ export default function Uncensored() {
                         <span className="text-2xl font-bold">${p.creditPackPriceUsd}</span>
                         <span className="text-xs font-medium text-rose-300">or {p.creditPrice.toLocaleString()} cr</span>
                       </div>
-                      <div className="text-[11px] text-muted-foreground">by card · ${p.priceUsd} with Bitcoin</div>
+                      <div className="text-[11px] text-muted-foreground">Credit pack price</div>
                       <div className="mt-1 text-sm font-medium">{p.label}</div>
                       <div className="mt-1 text-xs text-muted-foreground">
-                        {p.durationDays} day{p.durationDays > 1 ? "s" : ""} · +{p.bonusCredits} bonus cr w/ BTC
+                        {p.durationDays} day{p.durationDays > 1 ? "s" : ""}
                       </div>
                       <div className="mt-1 text-xs text-muted-foreground/80">{p.tagline}</div>
                     </button>
@@ -1299,8 +1140,7 @@ export default function Uncensored() {
                   </>
                 ) : (
                   <>Card / Apple Pay buys a DreamForgeX credit pack; the pass is unlocked from it.</>
-                )}{" "}
-                Or pay ${selectedPlan?.priceUsd ?? 19} anonymously with Bitcoin and get +{selectedPlan?.bonusCredits ?? 500} bonus credits.
+                )}
               </p>
 
               {offerPrimary ? (
@@ -1311,20 +1151,15 @@ export default function Uncensored() {
                       I confirm I am 18 years of age or older.
                     </label>
                   )}
-                  {renderUnlockButtons()}
-                  {status?.available === false && (
-                    <p className="mt-3 text-center text-xs text-amber-500">
-                      Crypto checkout is temporarily unavailable — use Credits above to unlock immediately.
-                    </p>
-                  )}
+                  {renderUnlockButton()}
                   <p className="mt-3 text-center text-xs text-muted-foreground">
-                    Credits unlock the Studio immediately. Bitcoin payments unlock as soon as seen on-chain or Lightning.
+                    Credits unlock the Studio immediately.
                   </p>
                 </>
               ) : (
                 <div className="mt-5 text-center">
                   <p className="text-sm text-muted-foreground">
-                    Passes from ${entryPlan.priceUsd}. Your {freeLimit} free previews come first — the unlock offer
+                    Passes from ${entryPlan.creditPackPriceUsd.toFixed(2)}. Your {freeLimit} free previews come first — the unlock offer
                     appears under your first render.
                   </p>
                   <div className="mt-3 flex flex-wrap items-center justify-center gap-3">
@@ -1352,8 +1187,6 @@ export default function Uncensored() {
                     </button>
                   </div>
                 </div>
-              )}
-                </>
               )}
             </div>
 
@@ -1409,45 +1242,11 @@ export default function Uncensored() {
               )}
             </div>
 
-            {/* Dual-rail payment explainer — Card / Apple Pay (via Stripe Credits) + Anonymous Bitcoin */}
-            <div className="mt-14">
-              <h2 className="text-center text-xl font-semibold">
-                Two ways to unlock — Card / Apple Pay in 30s or Anonymous Bitcoin
-              </h2>
-              <p className="mx-auto mt-1.5 max-w-2xl text-center text-sm text-muted-foreground">
-                Choose instant Visa / Mastercard / Apple Pay checkout via universal DreamForgeX Studio credits, or pay 100% anonymously with Bitcoin for bonus credits.
+            <div className="mx-auto mt-14 max-w-2xl text-center">
+              <h2 className="text-xl font-semibold">How credit unlocks work</h2>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Use credits you already have, or buy a credit pack with a card or Apple Pay. The pass unlocks on return from checkout and leftover credits stay in your balance.
               </p>
-              <div className="mt-6 grid gap-4 sm:grid-cols-3">
-                {[
-                  {
-                    icon: Sparkles,
-                    step: "A",
-                    title: "Card / Apple Pay (30 Seconds)",
-                    body: "Tap 'Unlock w/ Card / Apple Pay' above. Stripe bills a standard DreamForgeX compute credit pack (discreet 'DREAMFORGEX AI' descriptor), auto-unlocks your pass on return, and keeps leftover credits in your wallet.",
-                  },
-                  {
-                    icon: QrCode,
-                    step: "B",
-                    title: "Or Scan Bitcoin QR (Anonymous)",
-                    body: "Prefer zero card or bank footprint? Tap 'Pay BTC' above — the BTCPay invoice appears inline with a QR code. Pay from Cash App, Strike, Coinbase, or any Lightning / on-chain wallet.",
-                  },
-                  {
-                    icon: Zap,
-                    step: "✓",
-                    title: "Instant Studio Activation",
-                    body: "Card / Credit unlocks are immediate. Bitcoin unlocks as soon as seen on Lightning or in the mempool (usually seconds) and includes up to +500 bonus Studio credits.",
-                  },
-                ].map((s) => (
-                  <div key={s.step} className="relative rounded-xl border border-border/60 bg-card/40 p-5">
-                    <div className="absolute -top-3 left-5 flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-rose-500 to-orange-500 text-xs font-bold text-white">
-                      {s.step}
-                    </div>
-                    <s.icon className="mt-2 h-6 w-6 text-rose-500" />
-                    <h3 className="mt-3 font-semibold">{s.title}</h3>
-                    <p className="mt-1 text-sm text-muted-foreground">{s.body}</p>
-                  </div>
-                ))}
-              </div>
             </div>
 
             {/* FAQ — same content is emitted as FAQPage JSON-LD from app/uncensored/page.tsx */}
