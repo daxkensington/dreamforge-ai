@@ -2,8 +2,8 @@
  * Uncensored pricing ladder — single source of truth for server checkout,
  * client UI fallbacks, and SEO JSON-LD (AggregateOffer).
  *
- * Server (server/_core/btcpay.ts) re-exports these so invoice creation always
- * matches what the landing page and Product schema advertise.
+ * Historical settlement uses the stored invoice amount and bonus credits.
+ * Current purchase surfaces display the credit-pack cost and unlock cost.
  */
 export interface UncensoredPlan {
   id: string;
@@ -70,7 +70,7 @@ export const FREE_UNCENSORED_PREVIEWS = 3;
 
 /** The cheapest way in — what the landing pages should lead with. */
 export const UNCENSORED_ENTRY_PLAN: UncensoredPlan = UNCENSORED_PLANS.reduce(
-  (cheapest, p) => (p.priceUsd < cheapest.priceUsd ? p : cheapest),
+  (cheapest, p) => (p.creditPackPriceUsd < cheapest.creditPackPriceUsd ? p : cheapest),
   UNCENSORED_PLANS[0],
 );
 

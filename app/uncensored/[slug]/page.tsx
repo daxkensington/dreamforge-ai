@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import UncensoredLanding from "@/pages/UncensoredLanding";
 import { UNCENSORED_LANDINGS, UNCENSORED_LANDING_SLUGS } from "@shared/uncensoredLanding";
 import { UNCENSORED_PLANS } from "@shared/uncensoredPlans";
@@ -54,11 +54,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-const lowPrice = Math.min(...UNCENSORED_PLANS.map((p) => p.priceUsd)).toFixed(2);
-const highPrice = Math.max(...UNCENSORED_PLANS.flatMap((p) => [p.priceUsd, p.creditPackPriceUsd])).toFixed(2);
+const lowPrice = Math.min(...UNCENSORED_PLANS.map((p) => p.creditPackPriceUsd)).toFixed(2);
+const highPrice = Math.max(...UNCENSORED_PLANS.map((p) => p.creditPackPriceUsd)).toFixed(2);
 
 export default async function Page({ params }: PageProps) {
   const { slug } = await params;
+  if (slug === "private-crypto") redirect("/uncensored");
   const page = UNCENSORED_LANDINGS[slug];
   if (!page) notFound();
 
@@ -92,11 +93,11 @@ export default async function Page({ params }: PageProps) {
           offers: UNCENSORED_PLANS.map((p) => ({
             "@type": "Offer",
             name: `Uncensored ${p.label}`,
-            price: p.priceUsd.toFixed(2),
+            price: p.creditPackPriceUsd.toFixed(2),
             priceCurrency: "USD",
             availability: "https://schema.org/InStock",
             url: `${SITE}/uncensored`,
-            description: `${p.durationDays} day${p.durationDays > 1 ? "s" : ""} of uncensored access (${p.creditPrice} Credits via Card/Apple Pay or $${p.priceUsd} Bitcoin) + ${p.bonusCredits} bonus credits. One-time, no auto-renew.`,
+            description: `${p.durationDays} day${p.durationDays > 1 ? "s" : ""} of uncensored access for ${p.creditPrice} credits. Price shown is the credit pack needed if you are topping up. One-time, no auto-renew.`,
           })),
         },
       },

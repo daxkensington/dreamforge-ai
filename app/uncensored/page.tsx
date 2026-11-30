@@ -6,12 +6,12 @@ import { UNCENSORED_PLANS } from "@shared/uncensoredPlans";
 export const metadata: Metadata = {
   title: "Uncensored AI Image & Video Studio: No Filter | DreamForgeX",
   description:
-    "Generate uncensored AI images & 5–10s videos with no filter. 3 free previews (no card). Unlock 7 Pro tools from $4.99 via Card, Apple Pay or Bitcoin. 18+.",
+    "Generate uncensored AI images and videos. Get 3 free previews. Unlock 7 Pro tools with DreamForgeX credits. Credit packs start at $4.99. Ages 18+.",
   alternates: { canonical: "https://dreamforgex.ai/uncensored" },
   openGraph: {
     title: "Uncensored AI Image & Video Studio — No Filter | DreamForgeX",
     description:
-      "No content filter. 3 free previews. 7 unfiltered AI tools (Image, Video, Face Lock, Outfit Swap, Inpaint, 4-View Sheet). Unlock from $4.99 with Card / Apple Pay or Bitcoin. 18+.",
+      "No content filter. 3 free previews. 7 unfiltered AI tools (Image, Video, Face Lock, Outfit Swap, Inpaint, 4-View Sheet). Unlock from $4.99 with credits purchased by card or Apple Pay. 18+.",
     url: "https://dreamforgex.ai/uncensored",
     siteName: "DreamForgeX",
     type: "website",
@@ -28,16 +28,15 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Uncensored AI Image & Video Studio — No Filter | DreamForgeX",
     description:
-      "3 free previews (no card). 7 unfiltered AI tools: Flux Image, Wan 2.2 Video, Face Lock, Outfit Swap, Brush Inpaint & 4-View Character Sheets. From $4.99 via Card / Apple Pay or Bitcoin.",
+      "3 free previews (no card). 7 unfiltered AI tools: Flux Image, Wan 2.2 Video, Face Lock, Outfit Swap, Brush Inpaint & 4-View Character Sheets. From $4.99 with credits purchased by card or Apple Pay.",
     images: ["https://dreamforgex.ai/showcase/uncensored-char-aria-nordic.jpg"],
     site: "@dreamforgex_ai",
   },
 };
 
-// Product + FAQPage + BreadcrumbList structured data. Pricing ladder → AggregateOffer so rich
-// results show the full $4.99–$19 range, not just the 30-day anchor.
-const lowPrice = Math.min(...UNCENSORED_PLANS.map((p) => p.priceUsd)).toFixed(2);
-const highPrice = Math.max(...UNCENSORED_PLANS.flatMap((p) => [p.priceUsd, p.creditPackPriceUsd])).toFixed(2);
+// Product + FAQPage + BreadcrumbList structured data. Offer prices reflect credit-pack costs.
+const lowPrice = Math.min(...UNCENSORED_PLANS.map((p) => p.creditPackPriceUsd)).toFixed(2);
+const highPrice = Math.max(...UNCENSORED_PLANS.map((p) => p.creditPackPriceUsd)).toFixed(2);
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -54,7 +53,7 @@ const jsonLd = {
       name: "DreamForgeX Uncensored Pro Studio Pass",
       image: "https://dreamforgex.ai/showcase/uncensored-char-aria-nordic.jpg",
       description:
-        "Uncensored AI image & video studio with no content filter — 7 pro tools unlocked with a Day, Week, or 30-Day pass via Card / Apple Pay (DreamForgeX Credits) or anonymously with Bitcoin. 18+ only. Three free watermarked previews with a free account.",
+        "Uncensored AI image & video studio with no content filter — 7 pro tools unlocked with a Day, Week, or 30-Day pass using DreamForgeX credits. 18+ only. Three free watermarked previews with a free account.",
       brand: { "@type": "Brand", name: "DreamForgeX" },
       url: "https://dreamforgex.ai/uncensored",
       offers: {
@@ -68,11 +67,11 @@ const jsonLd = {
         offers: UNCENSORED_PLANS.map((p) => ({
           "@type": "Offer",
           name: p.label,
-          price: p.priceUsd.toFixed(2),
+          price: p.creditPackPriceUsd.toFixed(2),
           priceCurrency: "USD",
           availability: "https://schema.org/InStock",
           url: "https://dreamforgex.ai/uncensored",
-          description: `${p.durationDays} day${p.durationDays > 1 ? "s" : ""} of uncensored access (${p.creditPrice} Credits or $${p.priceUsd} BTC) + ${p.bonusCredits} bonus credits. One-time, no auto-renew.`,
+          description: `${p.durationDays} day${p.durationDays > 1 ? "s" : ""} of uncensored access for ${p.creditPrice} credits. Price shown is the credit pack needed if you are topping up. One-time, no auto-renew.`,
         })),
       },
     },

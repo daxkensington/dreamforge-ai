@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import {
   Flame,
-  Bitcoin,
+  CreditCard,
   Shield,
   ArrowRight,
   Check,
@@ -85,7 +85,7 @@ export default function UncensoredLanding({ page }: { page: Landing }) {
               {page.h1}
             </h1>
             <p className="mx-auto mt-3 max-w-xl text-xs font-medium text-rose-200/90 sm:text-sm">
-              Self-Hosted Unfiltered GPUs · 3 Free Previews · Card / Apple Pay (via Credits) or Bitcoin
+              Self-Hosted Unfiltered GPUs · 3 Free Previews · Card / Apple Pay via Credits
             </p>
           </div>
         </motion.div>
@@ -145,11 +145,11 @@ export default function UncensoredLanding({ page }: { page: Landing }) {
         <div className="mt-10 rounded-2xl border border-rose-500/30 bg-gradient-to-b from-rose-500/10 to-transparent p-8 text-center">
           <div className="flex items-baseline justify-center gap-2">
             <span className="text-muted-foreground">from</span>
-            <span className="text-4xl font-bold">${UNCENSORED_ENTRY_PLAN.priceUsd}</span>
+            <span className="text-4xl font-bold">${UNCENSORED_ENTRY_PLAN.creditPackPriceUsd.toFixed(2)}</span>
             <span className="text-xs text-muted-foreground">or {UNCENSORED_ENTRY_PLAN.creditPrice} credits</span>
           </div>
           <p className="mt-2 text-sm text-muted-foreground">
-            No content filter · private by default · unlock instantly with Card / Apple Pay (Credits) or Bitcoin.
+            No content filter · private by default · unlock instantly with credits purchased by card or Apple Pay.
           </p>
 
           <div className="mt-5 flex flex-wrap items-stretch justify-center gap-2">
@@ -161,12 +161,12 @@ export default function UncensoredLanding({ page }: { page: Landing }) {
                 }`}
               >
                 <div className="flex items-baseline justify-between gap-1">
-                  <span className="text-sm font-semibold">${p.priceUsd}</span>
+                  <span className="text-sm font-semibold">${p.creditPackPriceUsd.toFixed(2)}</span>
                   <span className="text-[10px] text-rose-300">{p.creditPrice} cr</span>
                 </div>
                 <div className="text-xs text-muted-foreground">{p.label}</div>
                 <div className="text-[11px] text-muted-foreground">
-                  {p.durationDays} {p.durationDays === 1 ? "day" : "days"} · +{p.bonusCredits} bonus cr
+                  {p.durationDays} {p.durationDays === 1 ? "day" : "days"}
                 </div>
               </div>
             ))}
@@ -187,7 +187,7 @@ export default function UncensoredLanding({ page }: { page: Landing }) {
             No card needed for free previews. Ready for the full 7-tool studio?{" "}
             <Link href="/uncensored" className="underline underline-offset-2 hover:text-rose-400">
               <Coins className="mr-1 inline h-3 w-3 text-rose-400" />
-              Unlock with Credits or Bitcoin →
+              Unlock with Credits →
             </Link>
           </p>
         </div>
@@ -261,7 +261,7 @@ export default function UncensoredLanding({ page }: { page: Landing }) {
           {[
             { icon: Flame, t: "No filter", b: "Prompts other tools reject just work — unfiltered open-source models on dedicated GPUs." },
             { icon: Shield, t: "Private by default", b: "Your generations never enter a public gallery or a share link." },
-            { icon: Bitcoin, t: "Card, Credits or Crypto", b: "Unlock in 1 click with Credits (Visa, Mastercard, Apple Pay) or pay anonymously with Bitcoin." },
+            { icon: CreditCard, t: "Unlock with Credits", b: "Use credits you already have, or top up with a card or Apple Pay." },
           ].map((f) => (
             <div key={f.t} className="rounded-xl border border-border/60 bg-card/40 p-5">
               <f.icon className="h-6 w-6 text-rose-500" />

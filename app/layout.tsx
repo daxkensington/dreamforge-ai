@@ -103,7 +103,7 @@ const jsonLd = {
         offerCount: "8",
       },
       featureList:
-        "AI Image Generation (FLUX.1, Imagen 4, Recraft V3, Ideogram V3), AI Video Studio (Google Veo 3, Runway Gen-4, Kling 2.0, Wan 2.2), Uncensored 18+ Pro Studio (No Content Filter, 3 Free Previews, Card/Apple Pay or Bitcoin), Character Face Lock, Virtual Outfit Swap, 4-View Character Turnaround Sheet, Canvas Brush Inpainting, AI Song & Music Video Creator, 4K Image & Video Upscaling",
+        "AI Image Generation (FLUX.1, Imagen 4, Recraft V3, Ideogram V3), AI Video Studio (Google Veo 3, Runway Gen-4, Kling 2.0, Wan 2.2), Uncensored 18+ Pro Studio (No Content Filter, 3 Free Previews, Unlock with Credits), Character Face Lock, Virtual Outfit Swap, 4-View Character Turnaround Sheet, Canvas Brush Inpainting, AI Song & Music Video Creator, 4K Image & Video Upscaling",
     },
   ],
 };

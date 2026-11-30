@@ -31,6 +31,7 @@ import {
   PLATFORM_FEE_PERCENT,
 } from "../dbMarketplace";
 import Stripe from "stripe";
+import { createNonCryptoCheckoutSession } from "../_core/stripeCheckout";
 
 let _stripe: Stripe | null = null;
 function getStripe(): Stripe {
@@ -153,7 +154,7 @@ const purchaseRoute = protectedProcedure
     // For paid listings with Stripe, create a checkout session
     if (input.paymentMethod === "stripe") {
       await requireMarketplaceBuying(ctx.user.id);
-      const session = await getStripe().checkout.sessions.create({
+      const session = await createNonCryptoCheckoutSession(getStripe(), {
         client_reference_id: ctx.user.id.toString(),
         mode: "payment",
         line_items: [

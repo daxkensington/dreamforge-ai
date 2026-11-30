@@ -1540,7 +1540,7 @@ export default function Workspace({ initialMediaType = "image" }: { initialMedia
                           <p className="text-[11px] text-muted-foreground">
                             {mediaType === "video"
                               ? "No content filter · self-hosted GPU · 3 free previews · 18+"
-                              : "No content filter · 3 free previews · Credits or Bitcoin · 18+"}
+                              : "No content filter · 3 free previews · Unlock with Credits · 18+"}
                           </p>
                         </div>
                       </div>
