@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getDb } from "../../../../server/db";
-import { verifyBTCPayWebhook, getUncensoredPlanById } from "../../../../server/_core/btcpay";
+import { verifyBTCPayWebhook, getUncensoredPlanById, isCryptoCheckoutEnabled } from "../../../../server/_core/btcpay";
 import { cryptoInvoices, creditBalances, creditTransactions, users } from "../../../../drizzle/schema";
 import { sendPassActivatedEmail } from "../../../../server/_core/uncensoredEmail";
 import { and, eq, sql } from "drizzle-orm";
@@ -23,6 +23,9 @@ export const runtime = "nodejs";
  *    InvoiceInvalid reverses the grant (atomically, once).
  */
 export async function POST(req: NextRequest) {
+  if (!isCryptoCheckoutEnabled()) {
+    return NextResponse.json({ error: "Crypto checkout is disabled" }, { status: 503 });
+  }
   const body = await req.text();
   const sig = req.headers.get("btcpay-sig");
   if (!sig || !verifyBTCPayWebhook(body, sig)) {

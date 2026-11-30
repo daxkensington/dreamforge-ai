@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import crypto from "crypto";
 
 // ─── Mocks ──────────────────────────────────────────────────────────────────
@@ -44,7 +44,8 @@ vi.mock("./stripe", () => ({
 
 import { uncensoredRouter } from "./routers/uncensored";
 import { refundCredits } from "./stripe";
-import { verifyBTCPayWebhook, UNCENSORED_PLAN } from "./_core/btcpay";
+import { verifyBTCPayWebhook, isCryptoCheckoutEnabled, UNCENSORED_PLAN } from "./_core/btcpay";
+import { POST as btcpayWebhookPost } from "../app/api/webhooks/btcpay/route";
 import { getDb } from "./db";
 
 const ctx = (overrides?: any) => ({ user: { id: 7, email: "u@x.com" }, session: null, ...overrides });
@@ -172,5 +173,41 @@ describe("verifyBTCPayWebhook", () => {
   it("rejects when no secret is configured", () => {
     delete process.env.BTCPAY_WEBHOOK_SECRET;
     expect(verifyBTCPayWebhook("{}", "sha256=abc")).toBe(false);
+  });
+});
+
+describe("CRYPTO_CHECKOUT_ENABLED fail-closed off-switch", () => {
+  const prevFlag = process.env.CRYPTO_CHECKOUT_ENABLED;
+  beforeEach(() => {
+    delete process.env.CRYPTO_CHECKOUT_ENABLED;
+  });
+  afterEach(() => {
+    if (prevFlag === undefined) delete process.env.CRYPTO_CHECKOUT_ENABLED;
+    else process.env.CRYPTO_CHECKOUT_ENABLED = prevFlag;
+  });
+
+  it("defaults to disabled (fail-closed) unless explicitly 'true'", () => {
+    expect(isCryptoCheckoutEnabled()).toBe(false);
+    process.env.CRYPTO_CHECKOUT_ENABLED = "false";
+    expect(isCryptoCheckoutEnabled()).toBe(false);
+    process.env.CRYPTO_CHECKOUT_ENABLED = "1";
+    expect(isCryptoCheckoutEnabled()).toBe(false);
+    process.env.CRYPTO_CHECKOUT_ENABLED = "true";
+    expect(isCryptoCheckoutEnabled()).toBe(true);
+    process.env.CRYPTO_CHECKOUT_ENABLED = " TRUE ";
+    expect(isCryptoCheckoutEnabled()).toBe(true);
+  });
+
+  it("fails closed with HTTP 503 on POST /api/webhooks/btcpay when disabled", async () => {
+    delete process.env.CRYPTO_CHECKOUT_ENABLED;
+    const req = new Request("https://dreamforgex.ai/api/webhooks/btcpay", {
+      method: "POST",
+      headers: { "btcpay-sig": "sha256=deadbeef" },
+      body: JSON.stringify({ type: "InvoiceSettled", invoiceId: "inv_123" }),
+    });
+    const res = await btcpayWebhookPost(req as any);
+    expect(res.status).toBe(503);
+    const json = await res.json();
+    expect(json.error).toMatch(/disabled/i);
   });
 });
