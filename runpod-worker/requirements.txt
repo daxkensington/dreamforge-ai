@@ -7,31 +7,31 @@
 # into resolution-too-deep backtracking. Runtime deps are backfilled by hand.
 # diffusers >=0.35 ships the Wan 2.2 pipelines (WanPipeline /
 # WanImageToVideoPipeline / AutoencoderKLWan) used by the uncensored video path.
-diffusers==0.35.0
-transformers==4.44.0
+diffusers==0.38.0
+transformers==4.57.6  # last 4.x release; moving to 5.x is a separate, GPU-verified migration
 accelerate==0.33.0
 # imageio-ffmpeg backs diffusers.utils.export_to_video for the Wan mp4 encode.
 imageio-ffmpeg==0.5.1
 ftfy==6.1.0
-safetensors==0.4.3  # transformers 4.44 requires >=0.4.1
-sentencepiece==0.2.0
-protobuf==4.25.0
+safetensors==0.8.0  # diffusers 0.38.0 requires >=0.8.0rc0
+sentencepiece==0.2.1
+protobuf==4.25.8
 # realesrgan/basicsr installed --no-deps in the Dockerfile (like audiocraft):
 # their dependency specs (tb-nightly vs protobuf) explode pip's resolver.
-opencv-python-headless==4.8.0.76  # 4.8.0.74 yanked from PyPI; next patch, same API
+opencv-python-headless==4.8.1.78  # bundles a patched libwebp (CVE-2023-4863); the Dockerfile re-pins the same version
 torchvision==0.23.0  # pairs with the base image's torch 2.8; 0.17.0 pins torch==2.2.0 and would downgrade the image
-Pillow==10.0.0
+Pillow==13.0.0  # requires Python >=3.11 (image runs 3.12)
 numpy==1.26.4  # 1.24.0 has no cp312 wheels (image runs Python 3.12); 1.26.4 does, same removed-alias surface
 kornia==0.7.0
 timm==1.0.3  # 1.0.0 removed from PyPI; nearest in-series
 einops==0.7.0
-peft==0.17.0  # diffusers 0.35.0 requires peft>=0.17.0 at import time
+peft==0.17.0  # diffusers 0.35.0-0.38.0 require peft>=0.17.0 at import time
 # xformers pin REMOVED 2026-10-04: it was never imported by the worker
 # (handler.py uses sdpa attention), and every xformers version pins an
 # exact torch that conflicts with the base image (torch 2.8). Re-add only
 # with a torch-2.8-compatible build and a real caller.
 scikit-image==0.22.0
-requests==2.31.0
+requests==2.33.1
 scipy==1.11.4  # first 1.11 patch with cp312 wheels
 # soundfile — required by audiocraft's MusicGen/AudioGen for WAV encode.
 # Was missing, so every music gen was failing with "No module named 'soundfile'".
