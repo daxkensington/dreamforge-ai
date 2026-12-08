@@ -1,6 +1,7 @@
 export { COOKIE_NAME, ONE_YEAR_MS } from "@shared/const";
 
-import { buildSignInUrl, signInReturnPathFor } from "@shared/returnTo";
+import { buildSignInUrl } from "@shared/returnTo";
+import { signInReturnPathFor } from "@shared/signInReturn";
 
 /**
  * Sign-in URL, carrying where the user was headed so auth returns them there.
