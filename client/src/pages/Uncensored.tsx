@@ -25,6 +25,7 @@ import PageLayout from "@/components/PageLayout";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
+import UncensoredMonthlyOffer from "@/components/UncensoredMonthlyOffer";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { getLoginUrl } from "@/const";
@@ -1075,6 +1076,7 @@ export default function Uncensored() {
               ref={checkoutCardRef}
               className="mt-10 rounded-2xl border border-rose-500/30 bg-gradient-to-b from-rose-500/10 to-transparent p-6 sm:p-8"
             >
+              <UncensoredMonthlyOffer isAuthed={isAuthed} meLoading={meLoading} status={status} />
               {studioIntent && (
                 <div className="mb-5 flex items-center justify-between rounded-xl border border-rose-500/40 bg-rose-500/15 px-4 py-3 text-sm text-rose-200">
                   <span className="flex items-center gap-2 font-medium">

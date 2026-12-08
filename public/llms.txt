@@ -22,6 +22,7 @@
   - **Studio**: `$39/mo` or `$374/yr` (30,000 monthly credits, all models including Ultra, 4K video).
   - **Business**: `$79/mo` or `$758/yr` (100,000 monthly credits, team seats, API access).
   - **Agency**: `$149/mo` or `$1,430/yr` (300,000 monthly credits, white label, dedicated support).
+  - **Every paid plan includes the Uncensored 18+ Studio** for as long as the plan is active, after a one-time 18+ confirmation. Renders there use the plan's monthly credits. The monthly way in starts with Creator at `$9/mo`; plans renew until cancelled.
   - **One-Time Credit Packs**: 500 Credits (`$4.99`), 2,500 Credits (`$19.99`), 7,500 Credits (`$49.99`), 25,000 Credits (`$149.99`). Credits never expire and can unlock Uncensored Passes directly.
 
 ## Core Platform Sections

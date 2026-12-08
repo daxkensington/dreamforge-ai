@@ -89,7 +89,11 @@ export default function UncensoredStudio({
   });
 
   const effectiveUntil = status?.until ? new Date(status.until) : until ? new Date(until) : null;
-  const remaining = formatPassRemaining(effectiveUntil);
+  // Access through a paid plan renews with the plan: there is no pass to count
+  // down or extend, unless the plan has been cancelled and is running out.
+  const viaPlan = status?.source === "subscription" ? status.subscription : null;
+  const planName = viaPlan ? viaPlan.tier.charAt(0).toUpperCase() + viaPlan.tier.slice(1) : null;
+  const remaining = viaPlan && !viaPlan.cancelAtPeriodEnd ? null : formatPassRemaining(effectiveUntil);
   const creditBalance = status?.creditBalance ?? 0;
 
   const go = (next: Tab, id?: number) => {
@@ -131,7 +135,10 @@ export default function UncensoredStudio({
             )}
           </div>
           <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
-            Pass active until {effectiveUntil ? effectiveUntil.toLocaleDateString() : "—"} · Private · Unfiltered · Zero Watermark
+            {viaPlan
+              ? `Included with your ${planName} plan · ${viaPlan.cancelAtPeriodEnd ? "ends" : "renews"} ${effectiveUntil ? effectiveUntil.toLocaleDateString() : "—"}`
+              : `Pass active until ${effectiveUntil ? effectiveUntil.toLocaleDateString() : "—"}`}{" "}
+            · Private · Unfiltered · Zero Watermark
           </p>
         </div>
 
@@ -148,16 +155,18 @@ export default function UncensoredStudio({
           >
             <Sparkles className="h-3.5 w-3.5 text-emerald-400" /> Refer (+100 Cr)
           </button>
-          <button
-            type="button"
-            onClick={() => {
-              setShowExtendPass((v) => !v);
-              setShowTopUp(false);
-            }}
-            className="inline-flex items-center gap-1 rounded-full border border-rose-500/40 bg-rose-500/15 px-3.5 py-1.5 text-xs font-semibold text-rose-100 transition-colors hover:bg-rose-500/25"
-          >
-            <Clock className="h-3.5 w-3.5 text-rose-300" /> Extend Pass
-          </button>
+          {!viaPlan && (
+            <button
+              type="button"
+              onClick={() => {
+                setShowExtendPass((v) => !v);
+                setShowTopUp(false);
+              }}
+              className="inline-flex items-center gap-1 rounded-full border border-rose-500/40 bg-rose-500/15 px-3.5 py-1.5 text-xs font-semibold text-rose-100 transition-colors hover:bg-rose-500/25"
+            >
+              <Clock className="h-3.5 w-3.5 text-rose-300" /> Extend Pass
+            </button>
+          )}
           <button
             type="button"
             onClick={() => {

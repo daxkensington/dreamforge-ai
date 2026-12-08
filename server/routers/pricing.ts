@@ -214,6 +214,8 @@ export const pricingRouter = router({
         planName: z.enum(["creator", "pro", "studio", "business", "agency"]),
         billingInterval: z.enum(["month", "year"]).default("month"),
         origin: z.string().url(),
+        /** Where Stripe sends the buyer back to. Same-site paths only; defaults to /pricing. */
+        returnPath: z.string().max(200).optional(),
       })
     )
     .mutation(async ({ ctx, input }) => {
@@ -248,6 +250,14 @@ export const pricingRouter = router({
           ? sharedPlan?.yearlyPrice ?? plan.price * 12
           : plan.price;
       const purchaseValue = (amountCents / 100).toFixed(2);
+      // Same rule as purchaseCredits: a rooted same-site path, nothing that
+      // could leave the origin. A plan bought from /uncensored returns there.
+      const rawReturn =
+        input.returnPath && /^\/[A-Za-z0-9/_?&=-]*$/.test(input.returnPath) && !input.returnPath.startsWith("//")
+          ? input.returnPath
+          : "/pricing";
+      const [returnPathname, returnSearch = ""] = rawReturn.split("?");
+      const extraQuery = returnSearch ? `&${returnSearch}` : "";
 
       const session = await createNonCryptoCheckoutSession(getStripe(), {
         customer: customerId,
@@ -269,8 +279,8 @@ export const pricingRouter = router({
             billing_interval: input.billingInterval,
           },
         },
-        success_url: `${safeOrigin}/pricing?success=true&session_id={CHECKOUT_SESSION_ID}&value=${purchaseValue}&currency=usd&credits=${plan.monthlyCredits}`,
-        cancel_url: `${safeOrigin}/pricing?canceled=true`,
+        success_url: `${safeOrigin}${returnPathname}?success=true&session_id={CHECKOUT_SESSION_ID}&value=${purchaseValue}&currency=usd&credits=${plan.monthlyCredits}${extraQuery}`,
+        cancel_url: `${safeOrigin}${returnPathname}?canceled=true${extraQuery}`,
       });
 
       return { url: session.url };

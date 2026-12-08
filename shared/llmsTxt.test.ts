@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { UNCENSORED_MONTHLY_PLAN, UNCENSORED_SUBSCRIPTION_TIERS } from "./uncensoredAccess";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { CREDIT_PACKS, SUBSCRIPTION_PLANS } from "./creditCosts";
@@ -65,6 +66,18 @@ describe.each(Object.entries(files))("%s matches the billing tables", (_name, te
       "https://dreamforgex.ai/uncensored",
     ]) {
       expect(text).toContain(requiredUrl);
+    }
+  });
+
+  it("says paid plans include the Uncensored Studio, and names the cheapest one at its real price", () => {
+    const line = text.split(/\r?\n/).find((l) => /every paid plan/i.test(l) && /Uncensored 18\+ Studio/.test(l));
+    expect(line, "no line says paid plans include the Uncensored Studio").toBeTruthy();
+    expect(line).toContain(UNCENSORED_MONTHLY_PLAN.displayName);
+    expect(line).toContain("`$" + usd(UNCENSORED_MONTHLY_PLAN.price) + "/mo`");
+    expect(line).toMatch(/18\+ confirmation/);
+    // The statement is only true while every paid plan is on the list.
+    for (const plan of SUBSCRIPTION_PLANS) {
+      if (plan.price > 0) expect(UNCENSORED_SUBSCRIPTION_TIERS).toContain(plan.name);
     }
   });
 });
