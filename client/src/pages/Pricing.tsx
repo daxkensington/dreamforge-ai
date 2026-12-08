@@ -29,7 +29,7 @@ import { Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useState } from "react";
 import { CREDIT_PACKS } from "@shared/creditCosts";
-import { UNCENSORED_PLANS } from "@shared/uncensoredPlans";
+import { UNCENSORED_PLANS, formatPassPrice, passSpareCredits } from "@shared/uncensoredPlans";
 
 /** Marketing copy for the pass cards; every number comes from UNCENSORED_PLANS. */
 const PASS_COPY: Record<string, { name: string; badge: string; perks: string[] }> = {
@@ -37,7 +37,7 @@ const PASS_COPY: Record<string, { name: string; badge: string; perks: string[] }
     name: "24-Hour Day Pass",
     badge: "Impulse Try-Out",
     perks: [
-      "Unlimited unfiltered Flux & Pony XL renders",
+      "Unfiltered Flux & Pony XL renders, 100 credits included",
       "Character Face Lock & 8 quick-pick personas",
       "Brush Inpaint & Virtual Outfit Swap",
       "100% private encrypted vault",
@@ -57,7 +57,7 @@ const PASS_COPY: Record<string, { name: string; badge: string; perks: string[] }
     name: "30-Day Pro Access",
     badge: "Best Value · Most Popular",
     perks: [
-      "30 full days of unlimited Uncensored Studio",
+      "30 full days of Uncensored Studio, 500 credits included",
       "Priority dedicated GPU queue (fastest renders)",
       "All 7 unfiltered image, edit & video tools",
       "Stackable pass timer + private vault",
@@ -332,6 +332,33 @@ export default function Pricing() {
       billingInterval: billing === "yearly" ? "year" : "month",
       origin: window.location.origin,
     });
+  };
+
+  /**
+   * A pass, by card: one checkout at the pass price, unlocked by the payment
+   * webhook. The 18+ confirmation is asked on /uncensored, so anyone who has
+   * not given it yet (or is signed out) is sent to that pass there instead.
+   */
+  const handleBuyPass = (planId: string, packId: string) => {
+    const passPage = `/uncensored?plan=${encodeURIComponent(planId)}`;
+    if (!isAuthenticated) {
+      window.location.href = getLoginUrl(passPage);
+      return;
+    }
+    track("checkout_started", { kind: "pass", pack: packId, plan: planId, surface: "pricing" });
+    setPendingCheckout(packId);
+    creditsMutation.mutate(
+      {
+        packId,
+        origin: window.location.origin,
+        returnPath: `/uncensored?pass_purchase=${encodeURIComponent(planId)}`,
+      },
+      {
+        onError: (err) => {
+          if (err.data?.code === "PRECONDITION_FAILED") window.location.href = passPage;
+        },
+      },
+    );
   };
 
   const handleBuyCredits = (packId: string, returnPath?: string) => {
@@ -773,19 +800,19 @@ export default function Pricing() {
             <div className="grid md:grid-cols-3 gap-5">
               {UNCENSORED_PLANS.map((plan) => {
                 // Prices, credits and ids come from the plan table the checkout
-                // and webhook use. This list was hand-written once and drifted:
-                // "$12" by card for a pass that bills the $19.99 pack, and a
-                // plan id ("uncensored-7d") that auto-unlock did not recognise.
+                // and webhook use, so the price on the card is the amount charged.
+                // This list was hand-written once and drifted: "$12" by card for
+                // a pass that billed the $19.99 pack.
                 const copy = PASS_COPY[plan.id] ?? PASS_COPY["uncensored-30d"];
-                const leftover = plan.creditPackTotalCredits - plan.creditPrice;
+                const leftover = passSpareCredits(plan);
                 return {
                   id: plan.id,
                   name: copy.name,
                   badge: copy.badge,
-                  cardPrice: `$${plan.creditPackPriceUsd.toFixed(2)}`,
+                  cardPrice: formatPassPrice(plan),
                   creditsCost: `${plan.creditPrice.toLocaleString("en-US")} credits`,
                   packId: plan.creditPackId,
-                  creditPackDetails: `Card: ${plan.creditPackTotalCredits.toLocaleString("en-US")}-credit pack, ${leftover.toLocaleString("en-US")} left after the pass`,
+                  creditPackDetails: `Card: one payment, pass unlocked automatically, plus ${leftover.toLocaleString("en-US")} credits for renders`,
                   perks: copy.perks,
                   popular: !!plan.highlight,
                 };
@@ -832,12 +859,7 @@ export default function Pricing() {
                     <Button
                       className="w-full gap-1.5 bg-gradient-to-r from-rose-500 to-orange-500 text-white hover:opacity-90 text-xs h-9 font-semibold"
                       disabled={pendingCheckout === pass.packId}
-                      onClick={() =>
-                        handleBuyCredits(
-                          pass.packId,
-                          `/uncensored?auto_unlock=${encodeURIComponent(pass.id)}`,
-                        )
-                      }
+                      onClick={() => handleBuyPass(pass.id, pass.packId)}
                     >
                       <CreditCard className="h-3.5 w-3.5" />
                       {pendingCheckout === pass.packId

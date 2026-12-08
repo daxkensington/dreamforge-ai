@@ -1996,7 +1996,8 @@ export const uncensoredRouter = router({
         });
       }
       if (ctx.user.email) {
-        void sendPassActivatedEmail({ to: ctx.user.email, plan, until: newUntil });
+        // Unlocked from credits they already held: nothing was added to the balance.
+        void sendPassActivatedEmail({ to: ctx.user.email, plan, until: newUntil, creditsNote: "" });
       }
       return {
         ok: true,

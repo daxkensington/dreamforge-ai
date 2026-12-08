@@ -35,13 +35,13 @@ DreamForgeX solves both problems:
 
 ### 2.2 Uncensored Passes & Pricing (One-Time, No Auto-Renew)
 
-| Pass | Unlock Cost | Credit Pack for Card / Apple Pay | Duration |
-| :--- | :--- | :--- | :--- |
-| **Day Pass** | `400 Credits` | `500 Credits` for `$4.99` | 24 hours |
-| **Week Pass** | `1,200 Credits` | `2,500 Credits` for `$19.99` | 7 days |
-| **30-Day Pass** | `2,000 Credits` | `2,500 Credits` for `$19.99` | 30 days |
+| Pass | Price by Card / Apple Pay | Credits Included | Or Unlock With | Duration |
+| :--- | :--- | :--- | :--- | :--- |
+| **Day Pass** | `$4.99` | `500 Credits` (100 left after the pass) | `400 Credits` | 24 hours |
+| **Week Pass** | `$12` | `1,450 Credits` (250 left after the pass) | `1,200 Credits` | 7 days |
+| **30-Day Pass** | `$19` | `2,500 Credits` (500 left after the pass) | `2,000 Credits` | 30 days |
 
-Passes are one-time unlocks and do not auto-renew. Use existing DreamForgeX credits or buy a credit pack with a card, Apple Pay, or Google Pay. Leftover credits stay in your balance.
+Passes are one-time and do not auto-renew. Paying by card, Apple Pay, or Google Pay is a single payment at the pass price: the pass unlocks automatically when the payment clears, and the credits left over stay in your balance for renders. You can also unlock any pass with DreamForgeX credits you already have.
 
 ### 2.3 Strict Compliance & Safety Guardrails
 While DreamForgeX removes arbitrary artistic censorship on fictional adult content, hard technical guardrails strictly prohibit and block:

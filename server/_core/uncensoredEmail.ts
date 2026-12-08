@@ -34,12 +34,23 @@ function escapeHtml(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
-export function buildPassActivatedEmail(params: { plan: UncensoredPlan; until: Date }): {
+export function buildPassActivatedEmail(params: {
+  plan: UncensoredPlan;
+  until: Date;
+  /**
+   * The sentence about credits, which depends on how the pass was bought:
+   * the retired Bitcoin checkout added bonus credits (the default wording), a
+   * card purchase leaves the rest of its bundle in the balance, and unlocking
+   * with credits already held adds none (pass "" to say nothing).
+   */
+  creditsNote?: string;
+}): {
   subject: string;
   text: string;
   html: string;
 } {
   const { plan, until } = params;
+  const creditsNote = params.creditsNote ?? `${plan.bonusCredits} credits were added to your balance.`;
   const untilText = until.toISOString().slice(0, 16).replace("T", " ") + " UTC";
   const subject = "Your Uncensored Pass is active";
   const lines = [
@@ -48,7 +59,7 @@ export function buildPassActivatedEmail(params: { plan: UncensoredPlan; until: D
     `Open the studio: ${STUDIO_URL}`,
     ``,
     `Active until ${untilText}.`,
-    `${plan.bonusCredits} credits were added to your balance.`,
+    ...(creditsNote ? [creditsNote] : []),
     `Everything you make there is private: never in the gallery, never on a share link.`,
     ``,
     `If you were mid-checkout when the payment was seen, the studio unlocks as soon as you open the link — no need to pay again.`,
@@ -59,7 +70,7 @@ export function buildPassActivatedEmail(params: { plan: UncensoredPlan; until: D
   const html = `<!doctype html><html><body style="font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#111;line-height:1.5;max-width:560px;margin:0 auto;padding:24px">
 <p style="font-size:16px">Payment received — your <strong>${escapeHtml(plan.label)}</strong> is live.</p>
 <p><a href="${STUDIO_URL}" style="display:inline-block;background:#e11d48;color:#fff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:600">Open the studio</a></p>
-<p style="color:#444">Active until ${escapeHtml(untilText)}.<br>${plan.bonusCredits} credits were added to your balance.<br>Everything you make there is private: never in the gallery, never on a share link.</p>
+<p style="color:#444">Active until ${escapeHtml(untilText)}.<br>${creditsNote ? `${escapeHtml(creditsNote)}<br>` : ""}Everything you make there is private: never in the gallery, never on a share link.</p>
 <p style="color:#444">If you were mid-checkout when the payment was seen, the studio unlocks as soon as you open the link — no need to pay again.</p>
 <p style="color:#888;font-size:13px">Questions: reply to this email.<br><a href="${STUDIO_URL}" style="color:#888">${STUDIO_URL}</a></p>
 </body></html>`;
@@ -75,6 +86,7 @@ export async function sendPassActivatedEmail(params: {
   to: string;
   plan: UncensoredPlan;
   until: Date;
+  creditsNote?: string;
 }): Promise<boolean> {
   const { subject, text, html } = buildPassActivatedEmail(params);
   return sendResendMail({ to: params.to, subject, text, html });

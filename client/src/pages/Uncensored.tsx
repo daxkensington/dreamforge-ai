@@ -31,7 +31,7 @@ import { getLoginUrl } from "@/const";
 import { track } from "@/lib/analytics";
 import { UNCENSORED_FAQ } from "@shared/uncensoredFaq";
 import { UNCENSORED_SILO_LINKS } from "@shared/uncensoredLanding";
-import { UNCENSORED_PLANS } from "@shared/uncensoredPlans";
+import { UNCENSORED_PLANS, formatPassPrice, passSpareCredits } from "@shared/uncensoredPlans";
 import UncensoredStudio, { type UncensoredStudioTab } from "@/components/UncensoredStudio";
 import {
   UNCENSORED_ASPECTS,
@@ -147,6 +147,10 @@ export default function Uncensored() {
   const restoredIntent = useRef(false);
   const [autoUnlockPlanId, setAutoUnlockPlanId] = useState<string | null>(null);
   const autoUnlockedRef = useRef(false);
+  // Back from a pass checkout. The payment webhook unlocks the pass on the
+  // server; this page only waits for it (see the effect further down).
+  const [awaitingPass, setAwaitingPass] = useState<{ planId: string; since: number } | null>(null);
+  const [passDelayed, setPassDelayed] = useState(false);
   const [studioIntent, setStudioIntent] = useState<{
     tab: UncensoredStudioTab;
     focusId: number | null;
@@ -159,7 +163,7 @@ export default function Uncensored() {
 
   const { data: status, refetch } = trpc.uncensored.status.useQuery(undefined, {
     enabled: isAuthed,
-    refetchInterval: (q) => (q.state.data?.active ? false : autoUnlockPlanId ? 2500 : 8000),
+    refetchInterval: (q) => (q.state.data?.active ? false : autoUnlockPlanId || awaitingPass ? 2500 : 8000),
   });
 
   const myImages = trpc.uncensored.myUncensoredImages.useQuery(undefined, {
@@ -191,7 +195,7 @@ export default function Uncensored() {
   const purchaseCredits = trpc.pricing.purchaseCredits.useMutation({
     onSuccess: (res) => {
       if (res.url) {
-        track("checkout_redirected", { kind: "credit_pack", surface: "uncensored", plan: selectedPlanId });
+        track("checkout_redirected", { kind: "pass", surface: "uncensored", plan: selectedPlanId });
         window.location.href = res.url;
       } else {
         toast.error("Couldn't open checkout. Please try again.");
@@ -341,9 +345,24 @@ export default function Uncensored() {
         track("checkout_canceled", { kind: "credit_pack", surface: "uncensored", plan: autoUnlock });
       }
     }
-    if (params.has("auto_unlock") || params.has("credit_success")) {
+    // A pass bought by card comes back as pass_purchase=<plan>. Nothing is
+    // unlocked from here: the webhook does it, tab open or not.
+    const passPurchase = params.get("pass_purchase");
+    if (passPurchase && UNCENSORED_PLANS.some((p) => p.id === passPurchase)) {
+      setSelectedPlanId(passPurchase);
+      setReturnIntent("buy");
+      if (params.get("credit_success") === "true") {
+        track("checkout_completed", { kind: "pass", surface: "uncensored", plan: passPurchase });
+        setAwaitingPass({ planId: passPurchase, since: Date.now() });
+        toast.success("Payment received — activating your pass…");
+      } else if (params.get("canceled") === "true") {
+        track("checkout_canceled", { kind: "pass", surface: "uncensored", plan: passPurchase });
+      }
+    }
+    if (params.has("auto_unlock") || params.has("credit_success") || params.has("pass_purchase")) {
       params.delete("auto_unlock");
       params.delete("credit_success");
+      params.delete("pass_purchase");
       const search = params.toString();
       window.history.replaceState(
         window.history.state,
@@ -359,7 +378,28 @@ export default function Uncensored() {
     else if (plan || tabParam) setReturnIntent("buy");
   }, []);
 
-  // Automatically unlock or extend the pass once Stripe webhook settles the credit pack.
+  // A pass bought by card: wait for the webhook to unlock it. It normally has
+  // by the time Stripe sends the buyer back; if it is slow, say so plainly
+  // rather than leave them looking at a locked page they have paid for.
+  useEffect(() => {
+    if (!awaitingPass) return;
+    if (status?.active) {
+      setAwaitingPass(null);
+      setPassDelayed(false);
+      toast.success("Your pass is active.");
+      return;
+    }
+    const remaining = 45_000 - (Date.now() - awaitingPass.since);
+    if (remaining <= 0) {
+      setPassDelayed(true);
+      return;
+    }
+    const timer = window.setTimeout(() => setPassDelayed(true), remaining);
+    return () => window.clearTimeout(timer);
+  }, [awaitingPass, status?.active]);
+
+  // A checkout opened before pass bundles existed sold a plain credit pack and
+  // comes back as auto_unlock=<plan>: unlock from those credits here, as before.
   useEffect(() => {
     if (!autoUnlockPlanId || !isAuthed || !status) return;
     if (status.active) {
@@ -452,9 +492,11 @@ export default function Uncensored() {
       await confirmAge.mutateAsync({ confirmed: true });
     }
     if (!hasEnoughCredits) {
-      const packId = selectedPlan?.creditPackId ?? "pack-2500";
-      track("checkout_started", { kind: "credit_pack", pack: packId, surface: "uncensored", plan: selectedPlanId });
-      const returnParams = new URLSearchParams({ auto_unlock: selectedPlanId });
+      // One checkout at the pass price. The webhook grants the bundle and
+      // unlocks the pass from it; the return URL only tells this page to wait.
+      const packId = selectedPlan?.creditPackId ?? "pass-30d";
+      track("checkout_started", { kind: "pass", pack: packId, surface: "uncensored", plan: selectedPlanId });
+      const returnParams = new URLSearchParams({ pass_purchase: selectedPlanId });
       if (studioIntent?.tab) returnParams.set("tab", studioIntent.tab);
       if (studioIntent?.focusId) returnParams.set("focus", String(studioIntent.focusId));
       purchaseCredits.mutate({
@@ -469,9 +511,33 @@ export default function Uncensored() {
 
   const renderUnlockButton = (compact = false) => (
     <div className={compact ? "mt-3" : "mt-5"}>
+      {awaitingPass && !active && (
+        <div
+          role="status"
+          className="mb-3 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-left text-xs text-emerald-100"
+        >
+          {passDelayed ? (
+            <>
+              Your payment went through. Activating the pass is taking longer than usual: it will unlock on its own,
+              you do not need to pay again. If it has not in a few minutes, write to support@dreamforgex.ai.
+            </>
+          ) : (
+            <span className="flex items-center gap-2">
+              <Loader2 className="h-3.5 w-3.5 animate-spin" /> Payment received — activating your pass…
+            </span>
+          )}
+        </div>
+      )}
       <Button
         onClick={handleUnlockWithCredits}
-        disabled={unlockWithCredits.isPending || purchaseCredits.isPending || confirmAge.isPending || meLoading}
+        disabled={
+          unlockWithCredits.isPending ||
+          purchaseCredits.isPending ||
+          confirmAge.isPending ||
+          meLoading ||
+          // Paid and waiting on the webhook: a second click must not open a second checkout.
+          (!!awaitingPass && !passDelayed)
+        }
         size={compact ? "default" : "lg"}
         className="w-full bg-gradient-to-r from-rose-500 to-orange-500 text-sm font-semibold hover:opacity-90"
       >
@@ -484,7 +550,7 @@ export default function Uncensored() {
         ) : hasEnoughCredits ? (
           <><Sparkles className="mr-2 h-4 w-4" /> Unlock with {requiredCredits} Credits (You have {creditBalance})</>
         ) : (
-          <><Sparkles className="mr-2 h-4 w-4" /> Unlock w/ Card / Apple Pay · ${selectedPlan?.creditPackPriceUsd ?? 19.99}</>
+          <><Sparkles className="mr-2 h-4 w-4" /> Unlock w/ Card / Apple Pay · {selectedPlan ? formatPassPrice(selectedPlan) : "$19"}</>
         )}
       </Button>
     </div>
@@ -767,7 +833,7 @@ export default function Uncensored() {
                       <Flame className="mx-auto h-8 w-8 text-rose-500" />
                       <h2 className="mt-2 text-lg font-semibold">You&apos;ve used your {freeLimit} free previews</h2>
                       <p className="mt-1 text-sm text-muted-foreground">
-                        Grab a pass below to unlock unlimited full-resolution renders, 5s video animation, face lock, and outfit swap on your creations.
+                        Grab a pass below to unlock full-resolution, no-watermark renders, 5s video animation, face lock, and outfit swap on your creations.
                       </p>
                     </div>
                   )}
@@ -806,7 +872,7 @@ export default function Uncensored() {
                         <div className="mt-4 rounded-xl border border-rose-500/40 bg-rose-500/10 p-4">
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <p className="text-sm font-semibold text-rose-100">
-                              Like it? Unlock the full Studio — unwatermarked, unlimited renders, 5s video.
+                              Like it? Unlock the full Studio — unwatermarked, full-resolution renders, 5s video.
                             </p>
                             <span className="text-xs text-rose-200/80">
                               {freeRemaining} free preview{freeRemaining === 1 ? "" : "s"} left
@@ -824,7 +890,7 @@ export default function Uncensored() {
                                     : "border-rose-500/40 text-rose-200 hover:bg-rose-500/15"
                                 }`}
                               >
-                                {p.label} · from ${p.creditPackPriceUsd.toFixed(2)}
+                                {p.label} · {formatPassPrice(p)}
                               </button>
                             ))}
                           </div>
@@ -935,7 +1001,7 @@ export default function Uncensored() {
                   )}
 
                   <p className="mt-3 text-center text-xs text-muted-foreground">
-                    No filter · private · watermarked. A pass unlocks unlimited, full-resolution, no-watermark generation.
+                    No filter · private · watermarked. A pass unlocks full-resolution, no-watermark generation; renders use credits, and every pass includes some.
                   </p>
                 </div>
               )}
@@ -1110,10 +1176,12 @@ export default function Uncensored() {
                         </span>
                       )}
                       <div className="flex items-baseline justify-between gap-2">
-                        <span className="text-2xl font-bold">${p.creditPackPriceUsd}</span>
+                        <span className="text-2xl font-bold">{formatPassPrice(p)}</span>
                         <span className="text-xs font-medium text-rose-300">or {p.creditPrice.toLocaleString()} cr</span>
                       </div>
-                      <div className="text-[11px] text-muted-foreground">Credit pack price</div>
+                      <div className="text-[11px] text-muted-foreground">
+                        One payment · +{passSpareCredits(p).toLocaleString()} credits
+                      </div>
                       <div className="mt-1 text-sm font-medium">{p.label}</div>
                       <div className="mt-1 text-xs text-muted-foreground">
                         {p.durationDays} day{p.durationDays > 1 ? "s" : ""}
@@ -1132,14 +1200,13 @@ export default function Uncensored() {
                   </>
                 ) : selectedPlan ? (
                   <>
-                    Card / Apple Pay: ${selectedPlan.creditPackPriceUsd} buys a{" "}
-                    {selectedPlan.creditPackTotalCredits.toLocaleString()}-credit pack. The {selectedPlan.label} uses{" "}
-                    {selectedPlan.creditPrice.toLocaleString()} and the other{" "}
-                    {(selectedPlan.creditPackTotalCredits - selectedPlan.creditPrice).toLocaleString()} stay in your
-                    balance for generations.
+                    Card / Apple Pay: {formatPassPrice(selectedPlan)} is charged once for{" "}
+                    {selectedPlan.creditPackTotalCredits.toLocaleString()} credits. The {selectedPlan.label} unlocks
+                    from {selectedPlan.creditPrice.toLocaleString()} of them as soon as the payment clears, and the
+                    other {passSpareCredits(selectedPlan).toLocaleString()} stay in your balance for generations.
                   </>
                 ) : (
-                  <>Card / Apple Pay buys a DreamForgeX credit pack; the pass is unlocked from it.</>
+                  <>Card / Apple Pay is charged once, at the pass price; the pass unlocks when the payment clears.</>
                 )}
               </p>
 
@@ -1159,7 +1226,7 @@ export default function Uncensored() {
               ) : (
                 <div className="mt-5 text-center">
                   <p className="text-sm text-muted-foreground">
-                    Passes from ${entryPlan.creditPackPriceUsd.toFixed(2)}. Your {freeLimit} free previews come first — the unlock offer
+                    Passes from {formatPassPrice(entryPlan)}. Your {freeLimit} free previews come first — the unlock offer
                     appears under your first render.
                   </p>
                   <div className="mt-3 flex flex-wrap items-center justify-center gap-3">
