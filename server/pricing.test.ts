@@ -53,6 +53,7 @@ import {
   creditPackCheckoutMetadata,
   getToolCostFromSlug,
 } from "../shared/creditCosts";
+import { UNCENSORED_PLANS } from "../shared/uncensoredPlans";
 
 // ─── Fixtures / helpers ─────────────────────────────────────────────────────
 
@@ -317,6 +318,66 @@ describe("checkout success_url attribution (P0.6a)", () => {
     expect(params.excluded_payment_method_types).toEqual(["crypto"]);
     expect(stripeMocks.checkoutSessionsCreate.mock.calls[0][1]).toEqual({ apiVersion: "2025-09-30.clover" });
     expect(params.success_url).toContain("/pricing?credit_success=true");
+  });
+
+  // A pass is sold at its own price, in one checkout. Until 2026-12 the Week
+  // and 30-Day passes both opened the $19.99 pack, so the 7-day pass cost the
+  // same as the 30-day one.
+  it.each(UNCENSORED_PLANS.map((p) => [p.label, p] as const))(
+    "pricing.purchaseCredits opens the %s checkout at the pass price, for its bundle",
+    async (_label, plan) => {
+      const { db } = makeDb({ selectQueue: [[{ ageConfirmedAt: new Date() }]] });
+      installDb(db);
+      stripeMocks.checkoutSessionsCreate.mockResolvedValue({ url: "https://checkout.stripe.com/s" });
+
+      const res = await caller.purchaseCredits({
+        packId: plan.creditPackId,
+        origin: "http://localhost:3000",
+        returnPath: `/uncensored?pass_purchase=${plan.id}`,
+      });
+      expect(res.url).toBe("https://checkout.stripe.com/s");
+
+      const params = stripeMocks.checkoutSessionsCreate.mock.calls[0][0];
+      expect(params.mode).toBe("payment");
+      expect(params.line_items).toHaveLength(1);
+      const [line] = params.line_items;
+      expect(line.quantity).toBe(1);
+      expect(line.price_data.currency).toBe("usd");
+      // The amount charged is the price printed on the pass.
+      expect(line.price_data.unit_amount).toBe(Math.round(plan.priceUsd * 100));
+      expect(line.price_data.product_data.name).toBe(
+        `DreamForge ${plan.creditPackTotalCredits.toLocaleString("en-US")} Credits`,
+      );
+      // The webhook settles from exactly this metadata.
+      expect(params.metadata).toEqual({
+        user_id: String(user.id),
+        pack_id: plan.creditPackId,
+        credits: String(plan.creditPackTotalCredits),
+        type: "credit_pack",
+      });
+      expect(params.success_url).toContain("/uncensored?credit_success=true");
+      expect(params.success_url).toContain(`value=${plan.priceUsd.toFixed(2)}`);
+      expect(params.success_url).toContain(`pass_purchase=${plan.id}`);
+      expect(params.cancel_url).toContain(`/uncensored?canceled=true&pass_purchase=${plan.id}`);
+    },
+  );
+
+  it("pricing.purchaseCredits refuses a pass checkout before the 18+ confirmation, and charges nothing", async () => {
+    const { db } = makeDb({ selectQueue: [[{ ageConfirmedAt: null }]] });
+    installDb(db);
+    await expect(
+      caller.purchaseCredits({ packId: UNCENSORED_PLANS[0].creditPackId, origin: "http://localhost:3000" }),
+    ).rejects.toMatchObject({ code: "PRECONDITION_FAILED" });
+    expect(stripeMocks.checkoutSessionsCreate).not.toHaveBeenCalled();
+  });
+
+  it("pricing.purchaseCredits refuses an id that is neither a pack nor a pass bundle", async () => {
+    const { db } = makeDb();
+    installDb(db);
+    await expect(
+      caller.purchaseCredits({ packId: "pass-year", origin: "http://localhost:3000" }),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+    expect(stripeMocks.checkoutSessionsCreate).not.toHaveBeenCalled();
   });
 
   // /credits used to sell its own table: the same four prices as CREDIT_PACKS

@@ -7,10 +7,11 @@ import {
   userSubscriptions,
   creditBalances,
   creditTransactions,
+  users,
 } from "../../drizzle/schema";
 import { eq, sql, desc, and } from "drizzle-orm";
 import { getOrCreateBalance, sanitizeRedirectOrigin, requestOriginFromCtx } from "../stripe";
-import { SUBSCRIPTION_PLANS, CREDIT_PACKS, creditPackCheckoutMetadata } from "../../shared/creditCosts";
+import { SUBSCRIPTION_PLANS, CREDIT_PACKS, creditPackCheckoutMetadata, resolveOneTimePurchase } from "../../shared/creditCosts";
 import Stripe from "stripe";
 import { createNonCryptoCheckoutSession } from "../_core/stripeCheckout";
 import { currentSubscriptionOrder } from "../_core/subscriptionSelection";
@@ -441,8 +442,25 @@ export const pricingRouter = router({
       })
     )
     .mutation(async ({ ctx, input }) => {
-      const pack = CREDIT_PACKS.find((p) => p.id === input.packId);
+      // A credit pack, or a pass bundle: the pass price, charged once, settled
+      // by the webhook as that bundle's credits with the pass unlocked from them.
+      const pack = resolveOneTimePurchase(input.packId);
       if (!pack) throw new TRPCError({ code: "NOT_FOUND", message: "Credit pack not found" });
+      if (pack.passPlanId) {
+        // The webhook unlocks the pass without the buyer present, so the 18+
+        // attestation every other route to a pass requires is checked here,
+        // before any money moves.
+        const db = await getDb();
+        if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Database unavailable" });
+        const [account] = await db
+          .select({ ageConfirmedAt: users.ageConfirmedAt })
+          .from(users)
+          .where(eq(users.id, ctx.user.id))
+          .limit(1);
+        if (!account?.ageConfirmedAt) {
+          throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Age confirmation required first." });
+        }
+      }
 
       const customerId = await getStripeCustomerId(
         ctx.user.id,
@@ -470,7 +488,7 @@ export const pricingRouter = router({
               currency: "usd",
               product_data: {
                 name: `DreamForge ${pack.name}`,
-                description: `${pack.credits.toLocaleString()} generation credits`,
+                description: `${pack.credits.toLocaleString("en-US")} generation credits`,
               },
               unit_amount: pack.price,
             },

@@ -2,8 +2,11 @@ import Stripe from "stripe";
 import * as Sentry from "@sentry/nextjs";
 import { getDb } from "../../../../server/db";
 import { addCredits } from "../../../../server/stripe";
-import { CREDIT_PACKS, LEGACY_CREDIT_PACKAGES } from "../../../../shared/creditCosts";
+import { LEGACY_CREDIT_PACKAGES, resolveOneTimePurchase } from "../../../../shared/creditCosts";
+import { getUncensoredPlanById } from "../../../../shared/uncensoredPlans";
 import { walletRows } from "../../../../server/_core/walletAccounting";
+import { activatePurchasedPass } from "../../../../server/_core/passSettlement";
+import { sendPassActivatedEmail } from "../../../../server/_core/uncensoredEmail";
 import { createNotification } from "../../../../server/routersPhase15";
 import { hasPurchased, recordPurchase } from "../../../../server/dbMarketplace";
 import {
@@ -404,9 +407,14 @@ export async function processStripeEvent(
         // the buyer was charged and granted nothing.
         const packKey = session.metadata?.package_id ? "package_id" : "pack_id";
         const packageId = session.metadata?.[packKey] || "";
+        // pack_id names a credit pack or a pass bundle (the pass price, sold as
+        // that bundle's credits). Both are priced and verified from the same
+        // table the checkout creator used; a pass bundle is then unlocked below.
+        const purchase = packKey === "pack_id" ? resolveOneTimePurchase(packageId) : undefined;
         const pkg: { id: string; credits: number; price: number } | undefined = packKey === "package_id"
           ? LEGACY_CREDIT_PACKAGES.find(p => p.id === packageId)
-          : CREDIT_PACKS.find(p => p.id === packageId);
+          : purchase;
+        const passPlan = purchase?.passPlanId ? getUncensoredPlanById(purchase.passPlanId) : null;
         if (session.mode === "subscription") {
           await logWebhookEvent("processed", `Subscription checkout ${session.id}: awaiting verified invoice`);
           break;
@@ -490,10 +498,43 @@ export async function processStripeEvent(
             } catch {}
           }
         }
+        // ─── Pass bundle: unlock what was paid for ───────────────────
+        // Runs whether or not this delivery made the grant: a first delivery
+        // that granted the credits and then failed here is redelivered, finds
+        // the credits already there, and must still unlock the pass. The
+        // unlock has its own receipt, so it happens once.
+        let passNote = "";
+        if (passPlan) {
+          const pass = await activatePurchasedPass({ userId, sessionId: session.id, plan: passPlan });
+          if (pass.status === "activated") {
+            passNote = `; ${passPlan.label} unlocked until ${pass.until.toISOString()}`;
+            console.log(`[Stripe Webhook] ${passPlan.label} unlocked for user ${userId} until ${pass.until.toISOString()}`);
+            if (pass.email) {
+              // Awaited: the function ends with the response, and this never throws.
+              await sendPassActivatedEmail({
+                to: pass.email,
+                plan: passPlan,
+                until: pass.until,
+                creditsNote: `${(credits - passPlan.creditPrice).toLocaleString("en-US")} credits from this purchase are in your balance for renders.`,
+              });
+            }
+          } else if (pass.status === "duplicate") {
+            passNote = `; ${passPlan.label} already unlocked for session ${session.id}`;
+          } else {
+            // The credits were granted and stay in the wallet; only the unlock
+            // could not be paid from it. Loud, because a buyer is waiting.
+            passNote = `; ${passPlan.label} NOT unlocked: balance below ${passPlan.creditPrice} credits after the grant`;
+            console.error(`[Stripe Webhook] Pass not unlocked for user ${userId}, session ${session.id}: insufficient balance after grant`);
+            Sentry.captureException(new Error("Paid pass bundle could not be unlocked: insufficient balance after grant"), {
+              extra: { sessionId: session.id, userId, planId: passPlan.id },
+            });
+          }
+        }
         await logWebhookEvent(
           "processed",
           `Checkout completed for user ${userId}, ${credits || "subscription"} credits` +
-            (grantSkipped ? ` (already granted for session ${session.id})` : "")
+            (grantSkipped ? ` (already granted for session ${session.id})` : "") +
+            passNote
         );
         break;
       }

@@ -42,10 +42,10 @@ Credits vary by model quality, not just tool:
 
 ## Uncensored Pass (18+, adult content)
 The Uncensored Studio is separate from standard subscriptions. Passes use DreamForgeX credits.
-- **Day Pass** — 24 hours, 400 credits. The 500-credit pack costs $4.99.
-- **Week Pass** — 7 days, 1,200 credits. The 2,500-credit pack costs $19.99.
-- **30-Day Pass** — 30 days, 2,000 credits. The 2,500-credit pack costs $19.99.
-- Users can use their existing balance or buy standard credits by card or Apple Pay. Leftover credits stay in their balance. The pass does not renew.
+- **Day Pass** — 24 hours. $4.99 by card (includes 500 credits: 400 unlock the pass, 100 are left for renders), or 400 credits from an existing balance.
+- **Week Pass** — 7 days. $12 by card (includes 1,450 credits: 1,200 unlock the pass, 250 are left), or 1,200 credits from an existing balance.
+- **30-Day Pass** — 30 days. $19 by card (includes 2,500 credits: 2,000 unlock the pass, 500 are left), or 2,000 credits from an existing balance.
+- Paying by card or Apple Pay is one payment at the pass price, and the pass unlocks automatically when the payment clears (no second step). Leftover credits stay in their balance. The pass does not renew. Renders inside the studio use credits (from 5 per image).
 - Requires an 18+ confirmation. Includes uncensored image generation (realistic,
   anime, fantasy, artistic styles), Refine (change one detail of an image you
   already generated and keep the rest — 10 credits), and uncensored video

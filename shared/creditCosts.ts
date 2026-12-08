@@ -1,4 +1,5 @@
 import { IMAGE_ANIMATION_POLICY } from "./imageAnimation";
+import { PASS_BUNDLES } from "./uncensoredPlans";
 
 /**
  * Credit costs for every generation/tool operation.
@@ -341,14 +342,43 @@ export function resolveCreditPack(id: string): (typeof CREDIT_PACKS)[number] | u
  * webhook reads it back to decide what to grant, so both sides build/parse it
  * from here. When they disagreed on the key name (pack_id vs package_id) a
  * paid checkout granted nothing.
+ *
+ * `pack` is a CREDIT_PACKS row or a pass bundle (shared/uncensoredPlans
+ * PASS_BUNDLES): the same shape, and the webhook resolves either from pack_id
+ * through resolveOneTimePurchase below.
  */
-export function creditPackCheckoutMetadata(userId: number, pack: (typeof CREDIT_PACKS)[number]) {
+export function creditPackCheckoutMetadata(userId: number, pack: { id: string; credits: number }) {
   return {
     user_id: userId.toString(),
     pack_id: pack.id,
     credits: pack.credits.toString(),
     type: "credit_pack",
   };
+}
+
+/** A thing one card checkout sells under metadata.pack_id. Price in cents. */
+export interface OneTimePurchase {
+  id: string;
+  /** Line-item name, without the brand: "500 Credits". */
+  name: string;
+  credits: number;
+  price: number;
+  /** The pass this purchase unlocks on payment, or null for a plain credit pack. */
+  passPlanId: string | null;
+}
+
+/**
+ * Every id a one-time checkout may be opened for, and exactly what it sells.
+ * The checkout creator prices the session from this and the webhook settles it
+ * from this: one table, so the amount charged and the grant cannot disagree.
+ */
+export const ONE_TIME_PURCHASES: OneTimePurchase[] = [
+  ...CREDIT_PACKS.map((p) => ({ id: p.id as string, name: p.name as string, credits: p.credits as number, price: p.price as number, passPlanId: null })),
+  ...PASS_BUNDLES.map((b) => ({ id: b.id, name: b.name, credits: b.credits, price: b.price, passPlanId: b.planId })),
+];
+
+export function resolveOneTimePurchase(id: string | null | undefined): OneTimePurchase | undefined {
+  return ONE_TIME_PURCHASES.find((p) => p.id === id);
 }
 export type PlanName = (typeof SUBSCRIPTION_PLANS)[number]["name"];
 

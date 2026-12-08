@@ -42,9 +42,23 @@ vi.mock("@sentry/nextjs", () => ({
   captureException: vi.fn(),
 }));
 
+// The pass unlock itself (wallet debit + entitlement + receipt in one
+// statement) is exercised against real PostgreSQL in
+// _core/passSettlement.pg.test.ts; here it is the seam the handler calls.
+vi.mock("./_core/passSettlement", () => ({
+  activatePurchasedPass: vi.fn(),
+}));
+vi.mock("./_core/uncensoredEmail", () => ({
+  sendPassActivatedEmail: vi.fn(async () => true),
+}));
+
+import * as Sentry from "@sentry/nextjs";
 import { processStripeEvent } from "../app/api/webhooks/stripe/handler";
 import { addCredits } from "./stripe";
-import { CREDIT_PACKS, creditPackCheckoutMetadata } from "../shared/creditCosts";
+import { CREDIT_PACKS, ONE_TIME_PURCHASES, creditPackCheckoutMetadata, type OneTimePurchase } from "../shared/creditCosts";
+import { UNCENSORED_PLANS, getPlanForPassBundle } from "../shared/uncensoredPlans";
+import { activatePurchasedPass } from "./_core/passSettlement";
+import { sendPassActivatedEmail } from "./_core/uncensoredEmail";
 import { createNotification } from "./routersPhase15";
 import { activateSubscription, handleSubscriptionUpdated, handleMonthlyReset } from "./routers/pricing";
 import { allocatePaidSubscriptionInvoice, hasPaidSubscriptionInvoiceAllocation } from "./_core/subscriptionBilling";
@@ -425,6 +439,158 @@ describe("Stripe webhook — processStripeEvent", () => {
       });
       await expect(processStripeEvent(event, db)).rejects.toThrow("valid USD package checkout");
       expect(addCredits).not.toHaveBeenCalled();
+    });
+  });
+
+  // Everything a one-time checkout can sell, pushed through the handler: the
+  // four credit packs and the three pass bundles. Asserts the ENTITLEMENT the
+  // buyer was sold (credits granted; for a pass, that pass unlocked for that
+  // buyer from that checkout), not just that the event was accepted.
+  describe("every purchasable one-time item is granted exactly as sold", () => {
+    const BUYER = 742;
+    const UNTIL = new Date("2027-01-07T12:00:00.000Z");
+    const purchaseEvent = (
+      id: string,
+      sessionId: string,
+      item: OneTimePurchase,
+      over: { charged?: number; discount?: number } = {},
+    ) => {
+      const charged = over.charged ?? item.price;
+      const discount = over.discount ?? 0;
+      const metadata = creditPackCheckoutMetadata(BUYER, item);
+      checkoutRetrieve.mockResolvedValueOnce({
+        id: sessionId, mode: "payment", status: "complete", payment_status: "paid", currency: "usd",
+        amount_subtotal: charged, amount_total: charged - discount, total_details: { amount_discount: discount },
+        payment_intent: `pi_${item.id}`, metadata,
+        line_items: { has_more: false, data: [{ quantity: 1, price: { unit_amount: charged, currency: "usd" } }] },
+      });
+      return makeEvent(id, "checkout.session.completed", {
+        id: sessionId, payment_intent: `pi_${item.id}`, mode: "payment", payment_status: "paid",
+        currency: "usd", amount_total: charged - discount, metadata,
+      });
+    };
+    const bundleFor = (planId: string) => ONE_TIME_PURCHASES.find((p) => p.passPlanId === planId)!;
+
+    beforeEach(() => {
+      vi.mocked(activatePurchasedPass).mockResolvedValue({
+        status: "activated", until: UNTIL, balance: 100, email: "buyer@example.com",
+      });
+    });
+
+    it("covers the four packs and the three passes", () => {
+      expect(ONE_TIME_PURCHASES.map((p) => p.id)).toEqual([
+        "pack-500", "pack-2500", "pack-7500", "pack-25000", "pass-day", "pass-week", "pass-30d",
+      ]);
+    });
+
+    it.each(ONE_TIME_PURCHASES.map((p) => [p.id, p] as const))(
+      "%s: grants its credits once, and unlocks its pass if it is one",
+      async (_id, item) => {
+        const { db, calls } = makeDb({ selectRows: () => [] });
+        const sessionId = `cs_${item.id}`;
+        expect(await processStripeEvent(purchaseEvent(`evt_${item.id}`, sessionId, item), db)).toBe("processed");
+
+        expect(addCredits).toHaveBeenCalledTimes(1);
+        expect(addCredits).toHaveBeenCalledWith(
+          BUYER, item.credits, `Purchased ${item.id} pack (${item.credits} credits)`, sessionId, `pi_${item.id}`,
+        );
+
+        const plan = getPlanForPassBundle(item.id);
+        if (item.passPlanId) {
+          expect(plan).toBeDefined();
+          expect(activatePurchasedPass).toHaveBeenCalledTimes(1);
+          expect(activatePurchasedPass).toHaveBeenCalledWith({ userId: BUYER, sessionId, plan });
+          // The pass that was unlocked is the one whose price was charged.
+          expect(Math.round(plan!.priceUsd * 100)).toBe(item.price);
+          expect(plan!.creditPrice).toBeLessThanOrEqual(item.credits);
+          expect(sendPassActivatedEmail).toHaveBeenCalledWith(
+            expect.objectContaining({ to: "buyer@example.com", plan, until: UNTIL }),
+          );
+          expect(vi.mocked(sendPassActivatedEmail).mock.calls[0][0].creditsNote).toContain(
+            `${(item.credits - plan!.creditPrice).toLocaleString("en-US")} credits`,
+          );
+        } else {
+          expect(plan).toBeUndefined();
+          expect(activatePurchasedPass).not.toHaveBeenCalled();
+          expect(sendPassActivatedEmail).not.toHaveBeenCalled();
+        }
+        const logged = calls.updates.filter((u) => u.table === "webhookEvents").pop()!.set;
+        expect(logged.status).toBe("processed");
+        if (item.passPlanId) expect(logged.summary).toContain(`${plan!.label} unlocked until ${UNTIL.toISOString()}`);
+      },
+    );
+
+    it.each(UNCENSORED_PLANS.map((p) => [p.label, p] as const))(
+      "%s: a redelivery after the credits were granted still unlocks the pass, and grants nothing twice",
+      async (_label, plan) => {
+        // First delivery granted the bundle, then died before the unlock.
+        const { db } = makeDb({ claimRows: [], selectRows: () => [{ id: 55 }] });
+        const item = bundleFor(plan.id);
+        expect(await processStripeEvent(purchaseEvent("evt_redo", "cs_redo", item), db)).toBe("processed");
+        expect(addCredits).not.toHaveBeenCalled();
+        expect(activatePurchasedPass).toHaveBeenCalledWith({ userId: BUYER, sessionId: "cs_redo", plan });
+      },
+    );
+
+    it("a pass already unlocked for the checkout is not unlocked or e-mailed again", async () => {
+      vi.mocked(activatePurchasedPass).mockResolvedValue({ status: "duplicate" });
+      const { db, calls } = makeDb({ claimRows: [], selectRows: () => [{ id: 55 }] });
+      expect(await processStripeEvent(purchaseEvent("evt_dup", "cs_dup", bundleFor("uncensored-week")), db)).toBe("processed");
+      expect(sendPassActivatedEmail).not.toHaveBeenCalled();
+      expect(calls.updates.filter((u) => u.table === "webhookEvents").pop()!.set.summary).toContain("already unlocked");
+    });
+
+    it("an unlock that fails makes the event fail, so Stripe redelivers it", async () => {
+      vi.mocked(activatePurchasedPass).mockRejectedValue(new Error("connection reset"));
+      const { db, calls } = makeDb({ selectRows: () => [] });
+      await expect(
+        processStripeEvent(purchaseEvent("evt_boom", "cs_boom", bundleFor("uncensored-30d")), db),
+      ).rejects.toThrow("connection reset");
+      expect(calls.updates.filter((u) => u.table === "webhookEvents").pop()!.set.status).toBe("failed");
+    });
+
+    it("a wallet that cannot cover the pass keeps the purchased credits and raises an alert", async () => {
+      vi.mocked(activatePurchasedPass).mockResolvedValue({ status: "insufficient" });
+      const { db, calls } = makeDb({ selectRows: () => [] });
+      const item = bundleFor("uncensored-day");
+      expect(await processStripeEvent(purchaseEvent("evt_low", "cs_low", item), db)).toBe("processed");
+      expect(addCredits).toHaveBeenCalledTimes(1);
+      expect(sendPassActivatedEmail).not.toHaveBeenCalled();
+      expect(Sentry.captureException).toHaveBeenCalledTimes(1);
+      expect(calls.updates.filter((u) => u.table === "webhookEvents").pop()!.set.summary).toContain("NOT unlocked");
+    });
+
+    it.each(UNCENSORED_PLANS.map((p) => [p.label, p] as const))(
+      "%s: a checkout charged anything but the pass price grants nothing and unlocks nothing",
+      async (_label, plan) => {
+        const { db } = makeDb();
+        const item = bundleFor(plan.id);
+        // Stripe's own receipt says the line cost a dollar less than the pass.
+        const event = purchaseEvent("evt_under", "cs_under", item, { charged: item.price - 100 });
+        await expect(processStripeEvent(event, db)).rejects.toThrow("does not match");
+        expect(addCredits).not.toHaveBeenCalled();
+        expect(activatePurchasedPass).not.toHaveBeenCalled();
+      },
+    );
+
+    it("a Week Pass price cannot buy the 30-Day bundle", async () => {
+      const { db } = makeDb();
+      const week = bundleFor("uncensored-week");
+      const month = bundleFor("uncensored-30d");
+      // Metadata claims the 30-day bundle; the money that moved is the week price.
+      const event = purchaseEvent("evt_swap", "cs_swap", month, { charged: week.price });
+      await expect(processStripeEvent(event, db)).rejects.toThrow("does not match");
+      expect(addCredits).not.toHaveBeenCalled();
+      expect(activatePurchasedPass).not.toHaveBeenCalled();
+    });
+
+    it("a Stripe promotion code on a pass still unlocks the pass", async () => {
+      const { db } = makeDb({ selectRows: () => [] });
+      const item = bundleFor("uncensored-week");
+      const event = purchaseEvent("evt_promo", "cs_promo", item, { discount: 300 });
+      expect(await processStripeEvent(event, db)).toBe("processed");
+      expect(addCredits).toHaveBeenCalledWith(BUYER, item.credits, expect.any(String), "cs_promo", `pi_${item.id}`);
+      expect(activatePurchasedPass).toHaveBeenCalledTimes(1);
     });
   });
 

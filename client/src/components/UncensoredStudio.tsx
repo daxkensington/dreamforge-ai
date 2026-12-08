@@ -5,7 +5,7 @@ import { Flame, Wand2, Paintbrush, LayoutGrid, Shirt, Film, FolderHeart, Zap, Pl
 import { trpc } from "@/lib/trpc";
 import { track } from "@/lib/analytics";
 import { toast } from "sonner";
-import { UNCENSORED_PLANS } from "@shared/uncensoredPlans";
+import { UNCENSORED_PLANS, formatPassPrice } from "@shared/uncensoredPlans";
 import UncensoredImageStudio from "./UncensoredImageStudio";
 import UncensoredRefineStudio from "./UncensoredRefineStudio";
 import UncensoredInpaintStudio from "./UncensoredInpaintStudio";
@@ -179,7 +179,7 @@ export default function UncensoredStudio({
                 Stack extra pass time onto your active Uncensored Pass (no time lost):
               </p>
               <p className="text-[11px] text-muted-foreground">
-                Use existing credits in 1 click, or pay with Card / Apple Pay to top up and auto-extend.
+                Use existing credits in 1 click, or pay the pass price by Card / Apple Pay and it extends automatically.
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -198,7 +198,8 @@ export default function UncensoredStudio({
                         purchaseCredits.mutate({
                           packId: plan.creditPackId,
                           origin: window.location.origin,
-                          returnPath: `/uncensored?auto_unlock=${encodeURIComponent(plan.id)}`,
+                          // The payment webhook extends the pass; the page only confirms it.
+                          returnPath: `/uncensored?pass_purchase=${encodeURIComponent(plan.id)}`,
                         });
                       }
                     }}
@@ -210,7 +211,7 @@ export default function UncensoredStudio({
                       <Sparkles className="h-3 w-3 text-amber-400" />
                     )}
                     +{plan.durationDays === 1 ? "24h" : `${plan.durationDays}d`} ({plan.label}) ·{" "}
-                    {hasEnough ? `${plan.creditPrice.toLocaleString()} cr` : `$${plan.creditPackPriceUsd} Card/Pay`}
+                    {hasEnough ? `${plan.creditPrice.toLocaleString()} cr` : `${formatPassPrice(plan)} Card/Pay`}
                   </button>
                 );
               })}

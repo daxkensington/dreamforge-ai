@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { CREDIT_PACKS, SUBSCRIPTION_PLANS } from "./creditCosts";
-import { FREE_UNCENSORED_PREVIEWS, UNCENSORED_PLANS } from "./uncensoredPlans";
+import { FREE_UNCENSORED_PREVIEWS, UNCENSORED_PLANS, formatPassPrice, passSpareCredits } from "./uncensoredPlans";
 
 /**
  * /llms.txt and /llms-full.txt are what ChatGPT and the other answer engines
@@ -21,11 +21,23 @@ describe.each(Object.entries(files))("%s matches the billing tables", (_name, te
     for (const n of [1, 2, 4, 5]) expect(text).not.toMatch(new RegExp(`\\b${n} free (uncensored |watermarked )?previews`, "i"));
   });
 
-  it("shows the credit unlock costs and packs without advertising crypto", () => {
+  it("quotes each pass at the price the card checkout charges, with what it includes, without advertising crypto", () => {
+    const lines = text.split(/\r?\n/);
     for (const plan of UNCENSORED_PLANS) {
-      expect(text).toContain(plan.label);
-      expect(text).toContain(`${plan.creditPrice.toLocaleString("en-US")} Credits`);
-      expect(text).toContain("$" + plan.creditPackPriceUsd.toFixed(2));
+      // Everything about a pass is on its own line, so the price cannot be
+      // satisfied by another row (a "$19.99" pack, a "$19/mo" plan).
+      const line = lines.find((l) => l.includes(`**${plan.label}`));
+      expect(line, `no line for the ${plan.label}`).toBeTruthy();
+      expect(line, `${plan.label}: card price`).toContain("`" + formatPassPrice(plan) + "`");
+      expect(line, `${plan.label}: credits the card purchase delivers`).toContain(
+        `${plan.creditPackTotalCredits.toLocaleString("en-US")} Credits`,
+      );
+      expect(line, `${plan.label}: credit unlock cost`).toContain(`${plan.creditPrice.toLocaleString("en-US")} Credits`);
+      expect(line, `${plan.label}: credits left after the pass`).toMatch(
+        new RegExp(`\\b${passSpareCredits(plan).toLocaleString("en-US")} (?:credits )?(?:are )?left\\b`),
+      );
+      // Every dollar amount on a pass line is that pass price and nothing else.
+      for (const m of line!.matchAll(/\$[\d,]+(?:\.\d{2})?/g)) expect(m[0]).toBe(formatPassPrice(plan));
     }
     expect(text).not.toMatch(/\b(?:bitcoin|btcpay|btc|crypto\w*|lightning (?:network|invoice|payment)|mempool)\b/i);
   });
@@ -36,7 +48,11 @@ describe.each(Object.entries(files))("%s matches the billing tables", (_name, te
       expect(text).toContain(`$${usd(pack.price)}`);
     }
     // Any "<N> Credits ... $<X>" pairing on one line must be a real pack or a pass credit price.
-    const realCredits = new Set<number>([...CREDIT_PACKS.map(p => p.credits), ...UNCENSORED_PLANS.map(p => p.creditPrice)]);
+    const realCredits = new Set<number>([
+      ...CREDIT_PACKS.map(p => p.credits),
+      ...UNCENSORED_PLANS.map(p => p.creditPrice),
+      ...UNCENSORED_PLANS.map(p => p.creditPackTotalCredits),
+    ]);
     for (const m of text.matchAll(/`?([\d,]{3,})`? Credits`?\s*(?:\(|for|pack for)\s*`?\$/g)) {
       const n = Number(m[1].replace(/,/g, ""));
       expect(realCredits.has(n), `"${m[0]}" names a credit amount that is not sold`).toBe(true);
