@@ -312,8 +312,15 @@ async function finalizeFreeRow(
  * Finish any free preview whose GPU job completed after the visitor left.
  * Without this the row sits "generating" forever — counted as a spent preview
  * with no image behind it. Runs on the status query, i.e. every page load.
+ *
+ * Returns the newest preview that is STILL rendering, so a page that was
+ * reloaded or navigated away from mid-render can pick its spinner back up.
+ * Visitors do leave mid-render: in the 28 days to 2026-12-08, 10 of the 78
+ * people who started a preview were back on a freshly loaded /uncensored
+ * within 45 seconds of clicking (several via /gallery, looking for the image),
+ * and the new page showed them nothing in progress.
  */
-async function recoverFreePreviews(userId: number): Promise<void> {
+async function recoverFreePreviews(userId: number): Promise<number | null> {
   const db = await requireDb();
   const rows = await db
     .select()
@@ -327,7 +334,13 @@ async function recoverFreePreviews(userId: number): Promise<void> {
     )
     .orderBy(desc(generations.id))
     .limit(5);
-  for (const gen of rows) await finalizeFreeRow(gen, userId);
+  let stillRendering: number | null = null;
+  for (const gen of rows) {
+    const { status } = await finalizeFreeRow(gen, userId);
+    // Rows are newest first, so the first one still processing is the newest.
+    if (status === "processing" && stillRendering === null) stillRendering = gen.id;
+  }
+  return stillRendering;
 }
 
 async function requireDb() {
@@ -468,8 +481,9 @@ export const uncensoredRouter = router({
   status: protectedProcedure.query(async ({ ctx }) => {
     const ent = await getUncensoredEntitlement(ctx.user.id);
     let freeUsed = 0;
+    let pendingFreeGenerationId: number | null = null;
     try {
-      await recoverFreePreviews(ctx.user.id);
+      pendingFreeGenerationId = await recoverFreePreviews(ctx.user.id);
       freeUsed = await countFreeUncensored(ctx.user.id);
     } catch {
       /* counting failure must not break the page */
@@ -499,6 +513,8 @@ export const uncensoredRouter = router({
       freeUsed,
       freeLimit: FREE_UNCENSORED_LIMIT,
       freeRemaining: Math.max(0, FREE_UNCENSORED_LIMIT - freeUsed),
+      /** A free preview of theirs that is still rendering, if any (poll freeStatus with it). */
+      pendingFreeGenerationId,
       videoCost: UNCENSORED_VIDEO_COST,
       videoAvailable,
       refineCost: UNCENSORED_REFINE_COST,

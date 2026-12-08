@@ -42,6 +42,21 @@ import {
   pickRandomUncensoredSceneRecipe,
 } from "@shared/uncensoredStudio";
 import RenderWaitHint, { newRequestId } from "@/components/RenderWaitHint";
+import {
+  planFreePreviewResume,
+  saveFreePreviewIntent,
+  takeFreePreviewIntent,
+  type IntentStorage,
+} from "@shared/freePreviewIntent";
+
+/** This browser's storage, or null where access throws (Safari with storage blocked). */
+function browserStorage(): IntentStorage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
 
 const VALID_STUDIO_TABS: UncensoredStudioTab[] = [
   "create",
@@ -143,6 +158,17 @@ export default function Uncensored() {
   const conversionCardRef = useRef<HTMLDivElement | null>(null);
   const checkoutCardRef = useRef<HTMLDivElement | null>(null);
   const freePromptRef = useRef<HTMLTextAreaElement | null>(null);
+  // Where a render shows its progress and where its result lands. Starting a
+  // preview from a card elsewhere on the page scrolls here: people who clicked
+  // a character card saw nothing change, clicked again (which then opened the
+  // pass offer) or went to /gallery to look for the image.
+  const freeProgressRef = useRef<HTMLDivElement | null>(null);
+  const previewImageRef = useRef<HTMLImageElement | null>(null);
+  const resumedIntent = useRef(false);
+  const finishedFreeIds = useRef(new Set<number>());
+  // The 18+ confirmation succeeded in this page view. The status query takes a
+  // round-trip to say so; the card must not wait for it to show the render.
+  const [ageJustConfirmed, setAgeJustConfirmed] = useState(false);
   const [returnIntent, setReturnIntent] = useState<"free" | "buy" | null>(null);
   const restoredIntent = useRef(false);
   const [autoUnlockPlanId, setAutoUnlockPlanId] = useState<string | null>(null);
@@ -172,6 +198,7 @@ export default function Uncensored() {
 
   const confirmAge = trpc.uncensored.confirmAge.useMutation({
     onSuccess: () => {
+      setAgeJustConfirmed(true);
       refetch();
       toast.success("Unlocked — your 3 free previews are ready.");
     },
@@ -211,9 +238,13 @@ export default function Uncensored() {
   // their three free previews for one click.
   const [pendingFreeId, setPendingFreeId] = useState<number | null>(null);
   const [freeStartedAt, setFreeStartedAt] = useState<number | null>(null);
+  const revealPreview = () => {
+    window.setTimeout(() => previewImageRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 150);
+  };
   const freeGen = trpc.uncensored.freeGenerate.useMutation({
     onSuccess: (data) => {
       if (data.status === "completed" && data.url) {
+        finishedFreeIds.current.add(data.generationId);
         setFreeResultUrl(data.url);
         setSelectedPreviewId(data.generationId);
         setFreeStartedAt(null);
@@ -221,6 +252,7 @@ export default function Uncensored() {
         myImages.refetch();
         track("generation_completed", { kind: "uncensored_free" });
         toast.success("Done — that's a free preview.");
+        revealPreview();
         return;
       }
       if (data.status === "failed") {
@@ -246,6 +278,9 @@ export default function Uncensored() {
     const d = freeStatus.data;
     if (!d || pendingFreeId == null || d.status === "processing") return;
     const finishedId = pendingFreeId;
+    // The status query still names this id until its refetch lands; remember it
+    // is done so the resume effect below does not start polling it again.
+    finishedFreeIds.current.add(finishedId);
     setPendingFreeId(null);
     setFreeStartedAt(null);
     refetch();
@@ -255,16 +290,33 @@ export default function Uncensored() {
       setSelectedPreviewId(finishedId);
       track("generation_completed", { kind: "uncensored_free" });
       toast.success("Done — that's a free preview.");
+      revealPreview();
     } else {
       toast.error("Generation failed — that preview wasn't counted. Please try again.");
     }
   }, [freeStatus.data, pendingFreeId, refetch, myImages]);
   const freeBusy = freeGen.isPending || pendingFreeId != null;
 
+  // Show the render where the visitor is looking, whichever card started it.
+  useEffect(() => {
+    if (!freeBusy) return;
+    freeProgressRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [freeBusy]);
+
+  // A preview that was still rendering when the page was reloaded or left
+  // (people go to /gallery looking for it) picks its spinner back up here.
+  const serverPendingFreeId = status?.pendingFreeGenerationId ?? null;
+  useEffect(() => {
+    if (serverPendingFreeId == null || pendingFreeId != null || freeGen.isPending) return;
+    if (finishedFreeIds.current.has(serverPendingFreeId)) return;
+    setPendingFreeId(serverPendingFreeId);
+    setFreeStartedAt((t) => t ?? Date.now());
+  }, [serverPendingFreeId, pendingFreeId, freeGen.isPending]);
+
   const plans = status?.plans ?? FALLBACK_PLANS;
   const selectedPlan = plans.find((p) => p.id === selectedPlanId) ?? plans[plans.length - 1];
   const active = !!status?.active;
-  const ageConfirmed = !!status?.ageConfirmed;
+  const ageConfirmed = !!status?.ageConfirmed || ageJustConfirmed;
   const freeLimit = status?.freeLimit ?? 3;
   const freeRemaining = status ? status.freeRemaining : freeLimit;
   const previewHistory = myImages.data ?? [];
@@ -380,15 +432,28 @@ export default function Uncensored() {
   // the leak: 21 age-confirmed accounts never generated because the hero sat
   // above the fold and the prompt never got focus. Skip only if they came
   // back specifically to buy (plan= in the URL).
+  //
+  // This used to wait for the 18+ box to be confirmed, which is exactly the
+  // step people were not finding: they signed in, came back to the hero at the
+  // top of the page, and the box they had to tick was two screens down. Of 136
+  // sign-ups that returned here in the 28 days to 2026-12-08, 30 never ticked
+  // it. Now anyone with previews left is put on the card, confirmed or not,
+  // and so is a signed-out visitor who asked for the free preview (start=1).
   useEffect(() => {
     if (restoredIntent.current) return;
-    if (!isAuthed || !status || active) return;
-    if (returnIntent === "buy") return;
-    if (!ageConfirmed || freeRemaining <= 0) return;
+    if (returnIntent === "buy" || meLoading) return;
+    if (isAuthed) {
+      if (!status || active || freeRemaining <= 0) return;
+    } else if (returnIntent !== "free") {
+      return;
+    }
     restoredIntent.current = true;
     conversionCardRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-    window.setTimeout(() => freePromptRef.current?.focus(), 400);
-  }, [returnIntent, isAuthed, status, active, ageConfirmed, freeRemaining]);
+    // Only raise the keyboard when there is something left to type.
+    window.setTimeout(() => {
+      if (!freePromptRef.current?.value) freePromptRef.current?.focus();
+    }, 400);
+  }, [returnIntent, meLoading, isAuthed, status, active, freeRemaining]);
 
   /**
    * Sign-in URL that comes back to THIS page with everything intact.
@@ -403,16 +468,41 @@ export default function Uncensored() {
     return getLoginUrl(`/uncensored?${params.toString()}`);
   };
 
-  const handleAgeConfirm = async () => {
+  /**
+   * The one button on the not-yet-confirmed card: take the visitor from
+   * wherever they are to a rendering preview in as few steps as the law allows.
+   *
+   *  - signed out: remember the prompt and whether they ticked 18+, sign in,
+   *    and finish the job when they come back (see the resume effect below);
+   *  - signed in: record the tick and, if they named a prompt, render it now.
+   *
+   * Before this the same click only confirmed the age; the visitor then had to
+   * find the prompt field and press a second button.
+   */
+  const handleStartFree = async () => {
+    const p = freePrompt.trim();
     if (!isAuthed) {
+      saveFreePreviewIntent(browserStorage(), {
+        prompt: p,
+        style: freeStyle,
+        aspect: freeAspect,
+        ageAttested: ageChecked,
+      });
       window.location.href = loginUrlKeepingIntent({ start: "1" });
       return;
     }
-    if (!ageChecked) {
-      toast.error("Please confirm you are 18 or older.");
-      return;
+    if (!ageConfirmed) {
+      if (!ageChecked) {
+        toast.error("Please confirm you are 18 or older.");
+        return;
+      }
+      try {
+        await confirmAge.mutateAsync({ confirmed: true });
+      } catch {
+        return; // confirmAge's onError already told them
+      }
     }
-    await confirmAge.mutateAsync({ confirmed: true });
+    if (p.length >= 3 && freeRemaining > 0 && !freeBusy) handleFreeGenerate(p);
   };
 
   const handleFreeGenerate = (promptOverride?: string, styleOverride?: string, aspectOverride?: string) => {
@@ -431,6 +521,41 @@ export default function Uncensored() {
     track("generation_started", { kind: "uncensored_free" });
     freeGen.mutate({ prompt: p, style: chosenStyle, aspect: chosenAspect, requestId: newRequestId() });
   };
+
+  // Back from sign-in: finish what they asked for before we sent them away.
+  // Runs once per page load, as soon as the account's state is known, and the
+  // stored intent is removed as it is read so a reload cannot replay it.
+  useEffect(() => {
+    if (resumedIntent.current || !isAuthed || !status) return;
+    resumedIntent.current = true;
+    const intent = takeFreePreviewIntent(browserStorage());
+    const plan = planFreePreviewResume(intent, {
+      passActive: !!status.active,
+      ageConfirmed: !!status.ageConfirmed,
+      freeRemaining: status.freeRemaining,
+    });
+    if (!intent || plan === "none") return;
+    if (intent.prompt) setFreePrompt(intent.prompt);
+    if (intent.style) setFreeStyle(intent.style);
+    if (intent.aspect) setFreeAspect(intent.aspect);
+    if (intent.ageAttested) setAgeChecked(true);
+    // Came back to buy, or a preview of theirs is already rendering: restore
+    // the fields, start nothing.
+    if (plan === "prefill" || returnIntent === "buy" || autoUnlockPlanId || status.pendingFreeGenerationId) return;
+    void (async () => {
+      if (!status.ageConfirmed) {
+        try {
+          await confirmAge.mutateAsync({ confirmed: true });
+        } catch {
+          return;
+        }
+      }
+      if (plan === "render") {
+        handleFreeGenerate(intent.prompt, intent.style ?? undefined, intent.aspect ?? undefined);
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAuthed, status]);
 
   const creditBalance = status?.creditBalance ?? 0;
   const requiredCredits = selectedPlan?.creditPrice ?? 2000;
@@ -592,9 +717,15 @@ export default function Uncensored() {
                   key={card.title}
                   type="button"
                   onClick={() => {
+                    if (freeBusy) {
+                      // A render is already running: show it, do not swap its prompt.
+                      freeProgressRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+                      toast.info("Your preview is rendering — it appears here in a moment.");
+                      return;
+                    }
                     setFreePrompt(card.prompt);
                     setFreeStyle(card.style);
-                    if (ageConfirmed && freeRemaining > 0 && !freeBusy) {
+                    if (ageConfirmed && freeRemaining > 0) {
                       handleFreeGenerate(card.prompt, card.style, "portrait");
                     } else {
                       conversionCardRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -631,19 +762,37 @@ export default function Uncensored() {
                   <p className="mt-1 text-sm text-muted-foreground">
                     Free account · no card · watermarked &amp; private. Confirm you&apos;re 18+ to unlock.
                   </p>
+                  {/* The prompt is asked for here, before sign-in and before the
+                      18+ tick, so one click can carry all three through: what
+                      they type (or the prompt a landing page handed over) is
+                      rendered as soon as they are signed in and confirmed. */}
+                  <Textarea
+                    ref={freePromptRef}
+                    value={freePrompt}
+                    onChange={(e) => setFreePrompt(e.target.value)}
+                    placeholder="Describe what you want to create…"
+                    rows={3}
+                    maxLength={1000}
+                    disabled={confirmAge.isPending}
+                    className="mx-auto mt-4 max-w-xl resize-none text-left"
+                  />
                   <label className="mt-4 flex items-center justify-center gap-2 text-sm">
                     <Checkbox checked={ageChecked} onCheckedChange={(v) => setAgeChecked(!!v)} />
                     I confirm I am 18 years of age or older.
                   </label>
                   <Button
-                    onClick={handleAgeConfirm}
+                    onClick={handleStartFree}
                     disabled={confirmAge.isPending || meLoading}
                     className="mt-4 bg-gradient-to-r from-rose-500 to-orange-500 font-semibold hover:opacity-90"
                   >
                     {confirmAge.isPending ? (
                       <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Unlocking…</>
                     ) : isAuthed ? (
-                      "Unlock free previews"
+                      freePrompt.trim().length >= 3 ? (
+                        <><Flame className="mr-2 h-4 w-4" /> Generate (free)</>
+                      ) : (
+                        "Unlock free previews"
+                      )
                     ) : (
                       <><Lock className="mr-2 h-4 w-4" /> Sign in to start free</>
                     )}
@@ -749,18 +898,20 @@ export default function Uncensored() {
                           ))}
                         </div>
                       )}
-                      <Button
-                        onClick={() => handleFreeGenerate()}
-                        disabled={freeBusy || freePrompt.trim().length < 3}
-                        className="mt-3 w-full bg-gradient-to-r from-rose-500 to-orange-500 font-semibold hover:opacity-90"
-                      >
-                        {freeBusy ? (
-                          <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> Generating…</>
-                        ) : (
-                          <><Flame className="mr-2 h-5 w-5" /> Generate (free)</>
-                        )}
-                      </Button>
-                      {freeBusy && <RenderWaitHint startedAt={freeStartedAt} />}
+                      <div ref={freeProgressRef}>
+                        <Button
+                          onClick={() => handleFreeGenerate()}
+                          disabled={freeBusy || freePrompt.trim().length < 3}
+                          className="mt-3 w-full bg-gradient-to-r from-rose-500 to-orange-500 font-semibold hover:opacity-90"
+                        >
+                          {freeBusy ? (
+                            <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> Generating…</>
+                          ) : (
+                            <><Flame className="mr-2 h-5 w-5" /> Generate (free)</>
+                          )}
+                        </Button>
+                        {freeBusy && <RenderWaitHint startedAt={freeStartedAt} />}
+                      </div>
                     </>
                   ) : (
                     <div className="text-center">
@@ -776,6 +927,7 @@ export default function Uncensored() {
                     <div className="mt-5 rounded-xl border border-rose-500/30 bg-black/25 p-4">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
+                        ref={previewImageRef}
                         src={displayPreviewUrl}
                         alt="Your uncensored preview"
                         className="mx-auto max-h-[420px] rounded-xl border border-border/60"
@@ -962,9 +1114,18 @@ export default function Uncensored() {
                     key={arch.id}
                     type="button"
                     onClick={() => {
+                      if (freeBusy) {
+                        // A second click on a portrait while the first one was
+                        // rendering used to open the pass offer: 8 of the 78
+                        // people who started a preview in the 28 days to
+                        // 2026-12-08 were sent there within 5 seconds of it.
+                        freeProgressRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+                        toast.info("Your preview is rendering — it appears here in a moment.");
+                        return;
+                      }
                       setFreePrompt(arch.prompt);
                       setFreeStyle(arch.style);
-                      if (ageConfirmed && freeRemaining > 0 && !freeBusy) {
+                      if (ageConfirmed && freeRemaining > 0) {
                         handleFreeGenerate(arch.prompt, arch.style, "portrait");
                       } else {
                         triggerStudioUpsell("create", `Spawn ${arch.name} (${arch.tagline}) with Face Lock`);

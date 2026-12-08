@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ batches: [] as unknown[][], update: vi.fn(), refund: vi.fn(), sweep: vi.fn(),trainingSweep:vi.fn(),animationSweep:vi.fn() }));
 vi.mock('./_core/modelTraining',()=>({sweepOwnedTrainingJobs:(...args:unknown[])=>mocks.trainingSweep(...args)}));
 vi.mock('./_core/imageAnimation',()=>({sweepImageAnimations:(...args:unknown[])=>mocks.animationSweep(...args)}));
+// Free-preview collection has its own suite (freePreviewRecovery.test.ts); none of these rows are free previews.
+vi.mock('./_core/freePreviewRecovery',()=>({isCollectableFreePreview:()=>false,storeFinishedFreePreview:vi.fn(async()=>false)}));
 vi.mock("./db", () => ({ getDb: vi.fn(async () => {
   const chain: Record<string, unknown> = {};
   for (const name of ["select", "from", "where", "orderBy"]) chain[name] = () => chain;

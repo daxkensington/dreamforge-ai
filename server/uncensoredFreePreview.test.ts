@@ -24,10 +24,18 @@ const state: {
   collect: any;
   debited: number;
   claims: { set: any; where: any }[];
-} = { user: null, generation: null, byRequest: [], created: [], updated: [], submitted: [], collect: null, debited: 0, claims: [] };
+  /** This user's free previews still marked generating (what recoverFreePreviews reads). */
+  pendingFree: any[];
+  freeCount: number;
+} = { user: null, generation: null, byRequest: [], created: [], updated: [], submitted: [], collect: null, debited: 0, claims: [], pendingFree: [], freeCount: 0 };
 
-function rowsFor(table: any) {
+function rowsFor(table: any, fields?: any) {
   if (table && ("uncensoredUntil" in table || "ageConfirmedAt" in table)) return state.user ? [state.user] : [];
+  if (table && "mediaType" in table) {
+    // count(*) of free previews, or the list of the ones still rendering.
+    if (fields && "c" in fields) return [{ c: state.freeCount }];
+    return state.pendingFree;
+  }
   return [];
 }
 
@@ -43,7 +51,7 @@ function query(rows: any[]) {
 
 vi.mock("./db", () => ({
   getDb: vi.fn(async () => ({
-    select: () => ({ from: (table: any) => query(rowsFor(table)) }),
+    select: (fields?: any) => ({ from: (table: any) => query(rowsFor(table, fields)) }),
     update: () => ({
       set: (set: any) => ({
         where: (where: any) => {
@@ -294,6 +302,59 @@ describe("uncensored.freeStatus — poll + finalize", () => {
     state.generation = { ...pending(), metadata: { uncensored: true, runpodJobId: "job-9" } };
     const caller = uncensoredRouter.createCaller(ctx());
     await expect(caller.freeStatus({ generationId: 501 })).rejects.toThrow(/not found/i);
+  });
+});
+
+describe("uncensored.status — a preview still rendering is handed back to the page", () => {
+  beforeEach(() => {
+    state.user = null;
+    state.generation = null;
+    state.collect = null;
+    state.claims = [];
+    state.pendingFree = [];
+    state.freeCount = 0;
+    vi.mocked(collectUnfilteredImageJob).mockClear();
+  });
+
+  const pendingRow = (id: number) => ({
+    id,
+    userId: OWNER,
+    status: "generating",
+    imageUrl: null,
+    createdAt: new Date(),
+    metadata: { uncensored: true, free: true, requestId: `${REQ}-${id}`, runpodJobId: `job-${id}` },
+  });
+
+  it("reports the newest preview that is still rendering, so a reloaded page resumes it", async () => {
+    freeVisitor();
+    state.pendingFree = [pendingRow(612), pendingRow(611)]; // newest first, as the query orders them
+    state.collect = { status: "processing" };
+    state.freeCount = 2;
+    const res = await uncensoredRouter.createCaller(ctx()).status();
+    expect(res.pendingFreeGenerationId).toBe(612);
+    expect(res.freeRemaining).toBe(1);
+    // looking did not finish or fail anything
+    expect(state.claims).toHaveLength(0);
+  });
+
+  it("reports nothing pending once the render finished while they were away (and stores it)", async () => {
+    freeVisitor();
+    state.pendingFree = [pendingRow(612)];
+    state.collect = { status: "completed", url: "https://dreamforgex.ai/img/generations/x.png", key: "generations/x.png" };
+    state.freeCount = 1;
+    const res = await uncensoredRouter.createCaller(ctx()).status();
+    expect(res.pendingFreeGenerationId).toBeNull();
+    expect(collectUnfilteredImageJob).toHaveBeenCalledWith("job-612", expect.objectContaining({ watermark: true }));
+    expect(state.claims.at(-1)?.set).toMatchObject({ status: "completed", imageUrl: "https://dreamforgex.ai/img/generations/x.png" });
+  });
+
+  it("reports nothing pending for a preview that failed, and for an account with none", async () => {
+    freeVisitor();
+    state.pendingFree = [pendingRow(612)];
+    state.collect = { status: "failed", error: "CUDA OOM" };
+    expect((await uncensoredRouter.createCaller(ctx()).status()).pendingFreeGenerationId).toBeNull();
+    state.pendingFree = [];
+    expect((await uncensoredRouter.createCaller(ctx()).status()).pendingFreeGenerationId).toBeNull();
   });
 });
 

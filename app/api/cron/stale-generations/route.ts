@@ -27,6 +27,7 @@ import { TOOL_CREDIT_COSTS } from "../../../../shared/creditCosts";
 import { sweepStaleGenerationRequests } from "../../../../server/_core/generationBilling";
 import { sweepOwnedTrainingJobs } from "../../../../server/_core/modelTraining";
 import { sweepImageAnimations } from "../../../../server/_core/imageAnimation";
+import { isCollectableFreePreview, storeFinishedFreePreview } from "../../../../server/_core/freePreviewRecovery";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -37,6 +38,10 @@ const BATCH_LIMIT = 200;
 const REAP_STATUSES = ["pending", "generating"] as const;
 const AUDIO_REAP_STATUSES = ["generating"] as const;
 const REFUND_DESCRIPTION = "Stale job reaper — automatic refund";
+// Free previews whose GPU job may have finished after the visitor left: ask
+// the queue about this many per run before failing them (one status call and,
+// when finished, one watermark + upload each). Never starts a render.
+const FREE_PREVIEW_COLLECT_LIMIT = 10;
 
 // audioGenerations has no cost/credits column — the charge is implied by how
 // the row was created, so the reaper mirrors those exact amounts rather than
@@ -120,10 +125,25 @@ export async function GET(req: Request) {
   let refunded = requestSweep.kind === "swept" ? requestSweep.refunded : 0;
   let errors = requestSweep.kind === "uncertain" ? 1 : 0;
 
+  let freePreviewsAsked = 0;
+  let freePreviewsRecovered = 0;
+
   for (const row of stale) {
     try {
       const rowMetadata = row.metadata as Record<string, unknown> | null;
       if (rowMetadata?.billingRequestId || rowMetadata?.deleted) continue;
+      if (freePreviewsAsked < FREE_PREVIEW_COLLECT_LIMIT && isCollectableFreePreview(row)) {
+        freePreviewsAsked++;
+        try {
+          if (await storeFinishedFreePreview(row)) {
+            freePreviewsRecovered++;
+            continue;
+          }
+        } catch (err) {
+          // Could not ask or store: fall through and fail the row as before.
+          console.warn(`[cron/stale-generations] free preview ${row.id} could not be collected:`, err);
+        }
+      }
       const meta = (row.metadata ?? {}) as Record<string, unknown>;
       // Charged jobs record their exact debit in metadata.cost (uncensored
       // flows). Free previews (metadata.free) were never charged — never
@@ -179,6 +199,7 @@ export async function GET(req: Request) {
     requestReconciliation: requestSweep.kind === "swept" ? requestSweep.reconciliation : 0,
     requestRefunded: requestSweep.kind === "swept" ? requestSweep.refunded : 0,
     requestSweepUncertain: requestSweep.kind === "uncertain",
+    freePreviewsRecovered,
     trainingRecovery,
     animationRecovery,
     ts: new Date().toISOString(),
