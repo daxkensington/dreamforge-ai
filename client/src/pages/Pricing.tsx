@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
+import { UNCENSORED_MONTHLY_PLAN } from "@shared/uncensoredAccess";
 import { useEffect, useState } from "react";
 import { CREDIT_PACKS } from "@shared/creditCosts";
 import { UNCENSORED_PLANS } from "@shared/uncensoredPlans";
@@ -750,6 +751,9 @@ export default function Pricing() {
                 </h2>
                 <p className="text-sm text-white/75 mt-1.5 max-w-2xl">
                   Unlock all 7 unfiltered studio tools (Create &amp; Face Lock, Refine &amp; Relight, Brush Inpaint, 4-View Character Sheet, Virtual Outfit Swap, and Uncensored Wan 2.2 Video) with DreamForgeX credits.
+                </p>
+                <p className="text-xs text-emerald-300/90 mt-1.5 max-w-2xl">
+                  Prefer monthly? Every paid plan above (from ${UNCENSORED_MONTHLY_PLAN.price / 100}/mo) includes the Uncensored Studio for as long as the plan is active, after a one-time 18+ confirmation.
                 </p>
               </div>
               <div className="flex items-center gap-2 shrink-0">

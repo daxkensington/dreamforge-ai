@@ -61,6 +61,8 @@ import {
 } from "../../shared/uncensoredStudio";
 import { ENV } from "../_core/env";
 import { resolveUncensoredLora } from "../_core/uncensoredStyleLora";
+import { getSubscriptionForUncensored } from "../_core/uncensoredSubscriptionAccess";
+import { getUncensoredMonthlyOffer, resolveUncensoredAccess, type UncensoredAccess } from "../../shared/uncensoredAccess";
 import { submitUncensoredVideoJob, collectUncensoredVideoJob, fetchAsBase64 } from "../_core/videoGenerationUncensored";
 import { canSubmitUnfilteredImageJob, submitUnfilteredImageJob, collectUnfilteredImageJob, warmUnfilteredImageWorker } from "../_core/imageGenerationUncensored";
 import { checkPrompt, logModerationBlock } from "../_core/promptModeration";
@@ -443,24 +445,32 @@ export async function blendMasked(source: Buffer, painted: Buffer, mask: Buffer)
   return sharp(source).removeAlpha().composite([{ input: overlay, blend: "over" }]).png().toBuffer();
 }
 
-export async function getUncensoredEntitlement(userId: number): Promise<{
-  active: boolean;
-  until: Date | null;
-  ageConfirmed: boolean;
-}> {
+/**
+ * Every Studio procedure asks this, so it is the one place access is decided:
+ * a pass that has not expired, or a paid plan that includes the Studio (see
+ * shared/uncensoredAccess). The 18+ confirmation is still required either way.
+ */
+export async function getUncensoredEntitlement(userId: number): Promise<UncensoredAccess> {
   const db = await requireDb();
-  const rows = await db
-    .select({ uncensoredUntil: users.uncensoredUntil, ageConfirmedAt: users.ageConfirmedAt })
-    .from(users)
-    .where(eq(users.id, userId))
-    .limit(1);
+  const [rows, subscription] = await Promise.all([
+    db
+      .select({ uncensoredUntil: users.uncensoredUntil, ageConfirmedAt: users.ageConfirmedAt })
+      .from(users)
+      .where(eq(users.id, userId))
+      .limit(1),
+    // A failed plan lookup must not lock a pass holder out, and must not grant
+    // anything either: it is treated as "no plan".
+    getSubscriptionForUncensored(userId).catch((err) => {
+      console.error(`[Uncensored] plan lookup failed for user ${userId}: ${err?.message ?? err}`);
+      return null;
+    }),
+  ]);
   const u = rows[0];
-  const until = u?.uncensoredUntil ?? null;
-  return {
-    active: !!until && until.getTime() > Date.now(),
-    until,
+  return resolveUncensoredAccess({
+    passUntil: u?.uncensoredUntil ?? null,
     ageConfirmed: !!u?.ageConfirmedAt,
-  };
+    subscription,
+  });
 }
 
 export const uncensoredRouter = router({
@@ -515,6 +525,8 @@ export const uncensoredRouter = router({
       videoDurations: UNCENSORED_VIDEO_DURATIONS,
       videoMotions: UNCENSORED_VIDEO_MOTIONS,
       videoIntensities: UNCENSORED_VIDEO_INTENSITIES,
+      /** The recurring way in: the cheapest paid plan that includes the Studio. */
+      monthlyOffer: getUncensoredMonthlyOffer(),
     };
   }),
 

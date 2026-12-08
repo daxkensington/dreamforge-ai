@@ -85,6 +85,8 @@ While DreamForgeX removes arbitrary artistic censorship on fictional adult conte
 - **Business (`$79/mo` or `$758/yr`)**: 100,000 credits/month, team seats, API access, batch generation.
 - **Agency (`$149/mo` or `$1,430/yr`)**: 300,000 credits/month, white label, custom LoRAs, dedicated support.
 
+Every paid plan (Creator and above) includes the Uncensored 18+ Studio for as long as the plan is active, after a one-time 18+ confirmation. Renders there use the plan's monthly credits. This is the monthly alternative to the one-time passes: Creator at `$9/mo` is the lowest-priced plan that includes it. Plans renew until cancelled, and a cancelled plan keeps access to the end of the period already paid for.
+
 ### 4.2 Never-Expiring Credit Packs
 Available one-time via Visa, Mastercard, Apple Pay, and Google Pay:
 - **500 Credits** for `$4.99` (covers a 24-Hour Uncensored Pass at 400 credits, with 100 left over).

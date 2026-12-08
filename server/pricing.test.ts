@@ -283,6 +283,48 @@ describe("checkout success_url attribution (P0.6a)", () => {
     expect(params.cancel_url).toBe("http://localhost:3000/pricing?canceled=true");
   });
 
+  // The monthly offer on /uncensored opens the same plan checkout and must
+  // come back to /uncensored, where the Studio is.
+  it("pricing.subscribe returns the buyer to a same-site returnPath", async () => {
+    const plan = planRow("creator");
+    const { db } = makeDb({ selectQueue: [[{ id: 1 }], [plan], []] });
+    installDb(db);
+    stripeMocks.checkoutSessionsCreate.mockResolvedValue({ url: "https://checkout.stripe.com/s" });
+
+    await caller.subscribe({
+      planName: "creator",
+      billingInterval: "month",
+      origin: "http://localhost:3000",
+      returnPath: "/uncensored?monthly=1",
+    });
+
+    const params = stripeMocks.checkoutSessionsCreate.mock.calls[0][0];
+    const shared = SUBSCRIPTION_PLANS.find((p) => p.name === "creator")!;
+    expect(params.mode).toBe("subscription");
+    expect(params.success_url).toBe(
+      `http://localhost:3000/uncensored?success=true&session_id={CHECKOUT_SESSION_ID}&value=${(shared.price / 100).toFixed(2)}&currency=usd&credits=${shared.monthlyCredits}&monthly=1`,
+    );
+    expect(params.cancel_url).toBe("http://localhost:3000/uncensored?canceled=true&monthly=1");
+    // Same plan, same metadata the subscription webhook reads.
+    expect(params.metadata).toMatchObject({ plan_name: "creator", billing_interval: "month" });
+  });
+
+  it.each(["//evil.example/x", "https://evil.example/x", "/uncensored#frag", "/a b", "uncensored"])(
+    "pricing.subscribe ignores the unsafe returnPath %s and falls back to /pricing",
+    async (returnPath) => {
+      const plan = planRow("creator");
+      const { db } = makeDb({ selectQueue: [[{ id: 1 }], [plan], []] });
+      installDb(db);
+      stripeMocks.checkoutSessionsCreate.mockResolvedValue({ url: "https://checkout.stripe.com/s" });
+
+      await caller.subscribe({ planName: "creator", billingInterval: "month", origin: "http://localhost:3000", returnPath });
+
+      const params = stripeMocks.checkoutSessionsCreate.mock.calls[0][0];
+      expect(params.success_url).toContain("http://localhost:3000/pricing?success=true");
+      expect(params.cancel_url).toBe("http://localhost:3000/pricing?canceled=true");
+    },
+  );
+
   it("pricing.subscribe (year) uses the yearly price for value", async () => {
     const plan = planRow("creator");
     const { db } = makeDb({ selectQueue: [[{ id: 1 }], [plan], []] });
