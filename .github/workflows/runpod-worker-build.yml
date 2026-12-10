@@ -10,7 +10,7 @@ on:
   workflow_dispatch: {}
 
 concurrency:
-  group: runpod-worker-build
+  group: runpod-worker-build-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -33,6 +33,22 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
+      - name: Select image tags
+        id: image
+        run: |
+          image=ghcr.io/daxkensington/dreamforge-worker2
+          {
+            echo 'tags<<WORKER_TAGS'
+            echo "$image:$GITHUB_SHA"
+            if [[ "$GITHUB_REF" == refs/heads/main ]]; then
+              echo "$image:latest"
+            fi
+            echo 'WORKER_TAGS'
+            if [[ "$GITHUB_REF" == refs/heads/main ]]; then
+              echo "cache-to=type=registry,ref=$image:buildcache,mode=max"
+            fi
+          } >> "$GITHUB_OUTPUT"
+
       # Publishes to dreamforge-worker2, NOT dreamforge-worker: the original
       # package was created by a manual docker push, so it isn't linked to
       # this repo and GITHUB_TOKEN gets 403 on it (this is why the 2026-04-20
@@ -45,19 +61,20 @@ jobs:
           context: ./runpod-worker
           file: ./runpod-worker/Dockerfile
           push: true
-          tags: |
-            ghcr.io/daxkensington/dreamforge-worker2:latest
-            ghcr.io/daxkensington/dreamforge-worker2:${{ github.sha }}
+          tags: ${{ steps.image.outputs.tags }}
           # Build caching keeps rebuild time down on small changes.
           cache-from: type=registry,ref=ghcr.io/daxkensington/dreamforge-worker2:buildcache
-          cache-to: type=registry,ref=ghcr.io/daxkensington/dreamforge-worker2:buildcache,mode=max
+          cache-to: ${{ steps.image.outputs.cache-to }}
           # The image has CUDA bits so linux/amd64 only — RunPod runs on x86 GPUs.
           platforms: linux/amd64
 
       - name: Summary
+        env:
+          WORKER_TAGS: ${{ steps.image.outputs.tags }}
         run: |
-          echo "### RunPod worker image published" >> $GITHUB_STEP_SUMMARY
-          echo "- \`ghcr.io/daxkensington/dreamforge-worker2:latest\`" >> $GITHUB_STEP_SUMMARY
-          echo "- \`ghcr.io/daxkensington/dreamforge-worker2:${{ github.sha }}\`" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "**Next step:** update the RunPod template imageName to \`dreamforge-worker2:latest\` (or the SHA tag) so workers pull the new image." >> $GITHUB_STEP_SUMMARY
+          {
+            echo '### RunPod worker image published'
+            while IFS= read -r tag; do
+              printf -- '- `%s`\n' "$tag"
+            done <<< "$WORKER_TAGS"
+          } >> "$GITHUB_STEP_SUMMARY"
