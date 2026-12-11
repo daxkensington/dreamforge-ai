@@ -59,14 +59,12 @@ RUN mkdir -p /models && \
     https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth
 
 # Clone CatVTON (virtual try-on) — need the custom pipeline + masker code.
-# Pinned to default-branch commit 7818397f (HEAD as of 2026-09-30) so the build
-# can't drift with upstream. Shallow clone + fetch keeps layer caching: once
-# upstream advances past the pin, the depth-1 clone grabs the new tip and the
-# fetch+checkout rolls it back to the pinned SHA.
-RUN git clone --depth 1 https://github.com/Zheng-Chong/CatVTON.git /app/catvton && \
+# The upstream repository moved to CatVTON-Page. Fetch the existing pin
+# directly because the current default branch contains the project website.
+RUN git init /app/catvton && \
     cd /app/catvton && \
-    git fetch --depth 1 origin 7818397f25613beedb3d861a34769f607cfcf3b1 && \
-    git checkout 7818397f25613beedb3d861a34769f607cfcf3b1 && \
+    git fetch --depth 1 https://github.com/Zheng-Chong/CatVTON-Page.git 7818397f25613beedb3d861a34769f607cfcf3b1 && \
+    git checkout --detach FETCH_HEAD && \
     rm -rf .git
 
 # Flux + RMBG-2.0 + CatVTON (HF repo zhengchong/CatVTON) + Depth Anything V2
